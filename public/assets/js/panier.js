@@ -27,7 +27,9 @@ function ajouterAuPanier(produit, quantite = 1) {
     }
 
     ecrirePanier(panier);
-    ouvrirPanier();
+
+    // Le plat vole d'abord vers le panier (mouvement.js), s'il y a lieu.
+    (window.volerVersPanier ? window.volerVersPanier() : Promise.resolve()).then(ouvrirPanier);
 }
 
 function changerQuantite(id, delta) {

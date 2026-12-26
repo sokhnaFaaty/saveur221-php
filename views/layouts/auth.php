@@ -38,6 +38,7 @@ $title = $title ?? '';
             transform: scale(1.06) rotate(1deg);
         }
     </style>
+    <?php include VIEW_PATH . '/partials/mouvement.php'; ?>
 </head>
 <body class="font-sans h-screen bg-primary text-gray-800 flex">
 
@@ -66,19 +67,19 @@ $title = $title ?? '';
                 <div class="absolute bottom-4 -right-6 w-16 h-16 rounded-full border-2 border-white/20"></div>
 
                 <!-- Photo 1 -->
-                <div class="absolute top-0 left-0 w-48 h-48 rounded-full overflow-hidden border-[6px] border-white/90 shadow-2xl hero-photo" style="box-shadow:0 25px 45px -12px rgba(0,0,0,.5);">
+                <div class="absolute top-0 left-0 w-48 h-48 rounded-full overflow-hidden border-[6px] border-white/90 shadow-2xl hero-photo assiette-posee" style="--rang:0;box-shadow:0 25px 45px -12px rgba(0,0,0,.5);">
                     <img src="https://res.cloudinary.com/djh0kp7rv/image/upload/v1788725692/saveur221/images/thieboudienne-rouge.jpg" alt="Thieboudienne"
                          class="w-full h-full object-cover">
                 </div>
 
                 <!-- Photo 2 -->
-                <div class="absolute top-[136px] left-[120px] w-40 h-40 rounded-full overflow-hidden border-[6px] border-white/90 shadow-2xl hero-photo z-30" style="box-shadow:0 25px 45px -12px rgba(0,0,0,.5);">
+                <div class="absolute top-[136px] left-[120px] w-40 h-40 rounded-full overflow-hidden border-[6px] border-white/90 shadow-2xl hero-photo assiette-posee z-30" style="--rang:1;box-shadow:0 25px 45px -12px rgba(0,0,0,.5);">
                     <img src="https://res.cloudinary.com/djh0kp7rv/image/upload/v1788725693/saveur221/images/yassa-poulet.jpg" alt="Yassa poulet"
                          class="w-full h-full object-cover">
                 </div>
 
                 <!-- Photo 3 -->
-                <div class="absolute bottom-0 left-6 w-48 h-48 rounded-full overflow-hidden border-[6px] border-white/90 shadow-2xl hero-photo" style="box-shadow:0 25px 45px -12px rgba(0,0,0,.5);">
+                <div class="absolute bottom-0 left-6 w-48 h-48 rounded-full overflow-hidden border-[6px] border-white/90 shadow-2xl hero-photo assiette-posee" style="--rang:2;box-shadow:0 25px 45px -12px rgba(0,0,0,.5);">
                     <img src="https://res.cloudinary.com/djh0kp7rv/image/upload/v1788725696/saveur221/images/brochette-dibi.jpg" alt="Brochettes"
                          class="w-full h-full object-cover">
                 </div>
@@ -98,7 +99,7 @@ $title = $title ?? '';
     <main class="relative flex-1 h-screen flex flex-col items-center px-6 py-6 overflow-y-auto bg-[#fffaf8]">
         <div class="absolute top-0 right-0 w-72 h-72 rounded-full bg-primary-light blur-3xl opacity-70 -translate-y-1/2 translate-x-1/2"></div>
         <?php if ($flash = $_SESSION['flash'] ?? null): unset($_SESSION['flash']); ?>
-            <div class="relative w-full max-w-md mb-4 px-4 py-3 rounded-lg text-sm font-semibold text-white border border-white/30 <?= $flash['type'] === 'success' ? 'bg-emerald-600/40' : 'bg-red-950/50' ?>">
+            <div class="message-flash relative w-full max-w-md mb-4 px-4 py-3 rounded-lg text-sm font-semibold text-white border border-white/30 <?= $flash['type'] === 'success' ? 'bg-emerald-600/40' : 'bg-red-950/50' ?>">
                 <?= htmlspecialchars($flash['message']) ?>
             </div>
         <?php endif; ?>

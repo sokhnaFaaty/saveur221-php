@@ -28,6 +28,7 @@ $role = $user['role'] ?? null;
         * { scrollbar-width: none; -ms-overflow-style: none; }
         *::-webkit-scrollbar { width: 0; height: 0; display: none; }
     </style>
+    <?php include VIEW_PATH . '/partials/mouvement.php'; ?>
 </head>
 <body class="font-sans bg-[#F0F6FF] text-gray-800 flex h-screen overflow-hidden">
 
@@ -149,7 +150,7 @@ $role = $user['role'] ?? null;
 
     <main class="flex-1 min-h-0 p-4 md:p-8 pb-24 md:pb-8 overflow-y-auto">
         <?php if ($flash = $_SESSION['flash'] ?? null): unset($_SESSION['flash']); ?>
-            <div class="mb-6 px-4 py-3 rounded-lg text-sm font-semibold <?= $flash['type'] === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700' ?>">
+            <div class="message-flash mb-6 px-4 py-3 rounded-lg text-sm font-semibold <?= $flash['type'] === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700' ?>">
                 <?= htmlspecialchars($flash['message']) ?>
             </div>
         <?php endif; ?>

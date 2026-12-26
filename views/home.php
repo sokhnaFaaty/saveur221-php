@@ -11,18 +11,22 @@ $images = [
 ?>
 
 <section class="relative overflow-hidden ml-[calc(50%_-_50vw)] mr-[calc(50%_-_50vw)]">
-    <div class="relative min-h-[520px] md:min-h-[560px] bg-cover bg-center" style="background-image:url('<?= $images['hero'] ?>')">
+    <div class="relative min-h-[520px] md:min-h-[560px] ">
+        <div class="hero-fond" style="background-image:url('<?= $images['hero'] ?>')"></div>
         <div class="absolute inset-0 bg-black/55"></div>
+        <canvas class="hero-braises" aria-hidden="true"></canvas>
 <div class="relative h-full grid md:grid-cols-[1.4fr,1fr] gap-8 md:gap-10 items-center p-6 md:p-16">
             <div class="text-white">
                 <h1 class="text-3xl md:text-4xl font-extrabold leading-tight mb-4">
-                    La Haute Gastronomie <span class="text-primary">Sénégalaise</span> chez Vous
+                    <?php foreach (['La', 'Haute', 'Gastronomie', 'Sénégalaise', 'chez', 'Vous'] as $rang => $mot): ?>
+                    <span class="hero-mot" style="--rang:<?= $rang ?>"><span class="<?= $mot === 'Sénégalaise' ? 'text-primary' : '' ?>"><?= $mot ?></span></span>
+                    <?php endforeach; ?>
                 </h1>
-                <p class="text-gray-200 mb-6 max-w-md">
+                <p class="hero-suite text-gray-200 mb-6 max-w-md">
                     Dégustez nos recettes emblématiques mijotées dans le respect des traditions :
                     Thiéboudiène Penda Mbaye au Thiof frais, Yassa au Poulet braisé, Dibi d'agneau au feu de bois.
                 </p>
-                <div class="flex flex-wrap gap-3 mb-6">
+                <div class="hero-suite flex flex-wrap gap-3 mb-6" style="--rang:1">
                     <?php if (!isConnected() || hasRole('CLIENT')): ?>
                     <a href="/catalogue" class="px-6 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary-dark transition">
                         Commander maintenant
@@ -32,7 +36,7 @@ $images = [
                         Découvrez le Thiéboudiène du Chef
                     </a>
                 </div>
-                <div class="flex flex-wrap gap-5 text-sm text-gray-300">
+                <div class="hero-suite flex flex-wrap gap-5 text-sm text-gray-300" style="--rang:2">
                     <span>100% Ingrédients Locaux Frais</span>
                     <span>Paiement Wave et OM 0% frais</span>
                     <span>Emballages thermo-scellés</span>
@@ -40,7 +44,7 @@ $images = [
             </div>
 
             <?php if (!empty($plats[0])): $vedette = $plats[0]; ?>
-            <div class="z-10 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 bg-[#111827]/90 backdrop-blur-md">
+            <div data-plat data-mv="table" class="z-10 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 bg-[#111827]/90 backdrop-blur-md">
                 <div class="relative h-48">
                     <img src="<?= htmlspecialchars((string) ($vedette->image ?: $images['thieboudienne'])) ?>" alt="<?= htmlspecialchars($vedette->libelle) ?>" class="w-full h-full object-cover">
                     <span class="absolute top-3 right-3 flex items-center gap-1.5 bg-white/95 text-amber-500 text-sm font-bold px-2.5 py-1 rounded-full shadow-lg">
@@ -76,7 +80,7 @@ $images = [
         ['fa-shield-halved', 'Wave & OM 0% Frais', 'Paiement 100% Sécurisé', 'bg-green-50', 'text-green-600', ''],
         ['fa-box', 'Chaud & Hermétique', 'Conditionnement isotherme', 'bg-gray-50', 'text-gray-700', ''],
     ] as [$icone, $titre, $sous, $fond, $couleurIcone, $couleurTitre]): ?>
-<div class="flex gap-3 bg-white rounded-xl p-3 sm:p-4 shadow-md min-w-0">
+<div data-mv="monte" class="flex gap-3 bg-white rounded-xl p-3 sm:p-4 shadow-md min-w-0">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg <?= $fond ?> flex items-center justify-center <?= $couleurIcone ?> shrink-0">
             <i class="fa-solid <?= $icone ?>"></i>
         </div>
@@ -115,7 +119,7 @@ $images = [
         }
         ?>
         <a href="/catalogue?categorie=<?= $categorie->id ?>" class="group rounded-xl overflow-hidden border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition duration-300">
-            <div class="h-32 overflow-hidden">
+            <div data-mv="assiette" class="h-32 overflow-hidden">
                 <img src="<?= htmlspecialchars($imageCategorie) ?>" alt="<?= htmlspecialchars($categorie->libelle) ?>"
                      class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
             </div>
@@ -143,8 +147,8 @@ $images = [
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <?php foreach (array_slice($plats, 0, 5) as $plat): ?>
-        <div class="group rounded-xl border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300">
-            <div class="relative h-36 overflow-hidden">
+        <div data-plat class="group rounded-xl border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300">
+            <div data-mv="assiette" class="relative h-36 overflow-hidden">
                 <img src="<?= htmlspecialchars($plat->image ?: $images['thieboudienne']) ?>" alt="<?= htmlspecialchars($plat->libelle) ?>"
                      class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
                 <span class="absolute top-2 left-2 bg-white text-[11px] font-bold px-2 py-1 rounded">
@@ -205,8 +209,8 @@ $images = [
             </div>
         </div>
         <div class="relative">
-            <img src="<?= $images['brochettes'] ?>" alt="Brochettes au feu de bois" class="rounded-2xl w-full h-80 md:h-[420px] object-cover shadow-xl">
-            <div class="absolute bottom-4 left-4 bg-white rounded-lg px-4 py-3 shadow-lg">
+            <img src="<?= $images['brochettes'] ?>" alt="Brochettes au feu de bois" data-mv="rideau" class="rounded-2xl w-full h-80 md:h-[420px] object-cover shadow-xl">
+            <div data-mv="monte" class="absolute bottom-4 left-4 bg-white rounded-lg px-4 py-3 shadow-lg">
                 <p class="text-sm font-bold text-gray-900 flex items-center gap-2">
                     <i class="fa-solid fa-kitchen-set text-primary"></i> Préparé par nos Maîtres Cuisiniers
                 </p>
@@ -268,14 +272,14 @@ $images = [
 <section class="bg-primary-light/40 rounded-2xl p-10 mb-14">
     <h2 class="text-xl font-extrabold mb-1">Comment fonctionne Saveur221 ?</h2>
     <p class="text-sm text-gray-500 mb-6">Un processus simple, rapide et transparent en 3 étapes</p>
-    <div class="grid md:grid-cols-3 gap-6">
+    <div data-mv-groupe class="grid md:grid-cols-3 gap-6">
         <?php foreach ([
             ['Choisissez vos plats', 'Sélectionnez vos spécialités préférées et personnalisez vos instructions.'],
             ['Commandez & Réglez', 'Connectez-vous et réglez en toute sécurité via Wave, Orange Money.'],
             ['Retirez au comptoir', 'Votre commande vous attend bien chaude au comptoir de retrait.'],
         ] as $i => [$titre, $texte]): ?>
         <div class="bg-white rounded-xl p-5 shadow-sm">
-            <span class="w-12 h-12 rounded-full text-white flex items-center justify-center font-extrabold text-lg mb-4 shadow-md" style="background-color:#A8291A"><?= $i + 1 ?></span>
+            <span data-mv="tampon" class="w-12 h-12 rounded-full text-white flex items-center justify-center font-extrabold text-lg mb-4 shadow-md" style="background-color:#A8291A"><?= $i + 1 ?></span>
             <h3 class="font-bold text-sm mb-1"><?= $titre ?></h3>
             <p class="text-xs text-gray-500"><?= $texte ?></p>
         </div>

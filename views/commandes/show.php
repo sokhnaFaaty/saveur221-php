@@ -55,7 +55,10 @@ $couleursStatut = [
                         <?php if (in_array($cle, ['EN_ATTENTE', 'EN_PREPARATION', 'PRETE', 'RETIREE'], true)): ?>
                             <div class="flex-1 flex flex-col items-center relative">
                                 <div class="absolute top-[9px] left-0 right-0 h-0.5 bg-gray-200 -z-0"></div>
-                                <div class="w-5 h-5 rounded-full relative z-10 <?= $etapeCourante >= $steps[$cle] ? 'bg-primary' : 'bg-gray-200' ?> border-2 <?= $etapeCourante >= $steps[$cle] ? 'border-primary' : 'border-gray-300' ?>"></div>
+                                <?php if ($etapeCourante >= $steps[$cle]): ?>
+                                <div class="suivi-fil" style="--rang:<?= $steps[$cle] - 1 ?><?= $etapeCourante === $steps[$cle] && $etapeCourante < 4 ? ';right:50%' : '' ?>"></div>
+                                <?php endif; ?>
+                                <div style="--rang:<?= $steps[$cle] - 1 ?>" class="w-5 h-5 rounded-full relative z-10 <?= $etapeCourante >= $steps[$cle] ? 'suivi-point' : '' ?> <?= $etapeCourante === $steps[$cle] && $commande->statut !== 'RETIREE' ? 'suivi-ici' : '' ?> <?= $etapeCourante >= $steps[$cle] ? 'bg-primary' : 'bg-gray-200' ?> border-2 <?= $etapeCourante >= $steps[$cle] ? 'border-primary' : 'border-gray-300' ?>"></div>
                                 <p class="text-[10px] mt-2 text-center leading-tight <?= $etapeCourante >= $steps[$cle] ? 'text-primary font-bold' : 'text-gray-400' ?>">
                                     <?= $label ?>
                                 </p>

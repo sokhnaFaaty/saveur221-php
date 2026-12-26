@@ -27,7 +27,7 @@ $moyens = [
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start justify-between gap-4">
                 <div>
                     <p class="text-xs font-bold text-gray-500 mb-2">RECETTES GLOBALES</p>
-                    <p class="text-2xl md:text-3xl font-extrabold text-green-600"><?= number_format($chiffreAffaires, 0, ' ', ' ') ?> FCFA</p>
+                    <p data-compteur class="text-2xl md:text-3xl font-extrabold text-green-600"><?= number_format($chiffreAffaires, 0, ' ', ' ') ?> FCFA</p>
                     <p class="text-xs text-gray-400 mt-1">Cumul des encaissements</p>
                 </div>
                 <span class="w-11 h-11 rounded-xl bg-green-50 text-green-600 flex items-center justify-center shrink-0">
@@ -38,7 +38,7 @@ $moyens = [
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start justify-between gap-4">
                 <div>
                     <p class="text-xs font-bold text-gray-500 mb-2">VOLUME DE COMMANDE</p>
-                    <p class="text-2xl md:text-3xl font-extrabold text-gray-900"><?= $nombreCommandes ?></p>
+                    <p data-compteur class="text-2xl md:text-3xl font-extrabold text-gray-900"><?= $nombreCommandes ?></p>
                     <p class="text-xs text-gray-400 mt-1">Commandes reçues</p>
                 </div>
                 <span class="w-11 h-11 rounded-xl bg-primary-light text-primary flex items-center justify-center shrink-0">
@@ -49,7 +49,7 @@ $moyens = [
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start justify-between gap-4">
                 <div>
                     <p class="text-xs font-bold text-gray-500 mb-2">PANIER MOYEN</p>
-                    <p class="text-2xl md:text-3xl font-extrabold text-amber-600"><?= number_format($panierMoyen, 0, ' ', ' ') ?> FCFA</p>
+                    <p data-compteur class="text-2xl md:text-3xl font-extrabold text-amber-600"><?= number_format($panierMoyen, 0, ' ', ' ') ?> FCFA</p>
                     <p class="text-xs text-gray-400 mt-1">Par commande</p>
                 </div>
                 <span class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -104,7 +104,7 @@ $moyens = [
                                     </p>
                                 </div>
                                 <div class="mt-1.5 h-2 rounded-full bg-gray-100 overflow-hidden">
-                                    <div class="h-full rounded-full" style="width: <?= $data['pourcentage'] ?>%; background-color: <?= $infos['couleur'] ?>"></div>
+                                    <div class="barre-part h-full rounded-full" style="width: <?= $data['pourcentage'] ?>%; background-color: <?= $infos['couleur'] ?>"></div>
                                 </div>
                             </div>
                         </div>

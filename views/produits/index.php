@@ -54,8 +54,8 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
         <?php foreach ($produits as $plat): ?>
-        <div class="group rounded-xl border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300">
-            <div class="relative h-36 overflow-hidden">
+        <div data-plat class="group rounded-xl border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300">
+            <div data-mv="assiette" class="relative h-36 overflow-hidden">
                 <img src="<?= htmlspecialchars($plat->image ?: '/assets/img/maquettes/ThieboudienneRouge.jpg') ?>" alt="<?= htmlspecialchars($plat->libelle) ?>"
                      class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
                 <span class="absolute top-2 left-2 bg-white text-[11px] font-bold px-2 py-1 rounded">

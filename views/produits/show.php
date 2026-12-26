@@ -7,9 +7,9 @@
         <i class="fa-solid fa-arrow-left"></i> Retour a la carte
     </a>
 
-    <div class="grid md:grid-cols-2 gap-10 bg-white border border-gray-100 rounded-2xl shadow-sm p-6">
+    <div data-plat class="grid md:grid-cols-2 gap-10 bg-white border border-gray-100 rounded-2xl shadow-sm p-6">
         <div class="rounded-xl overflow-hidden h-80 relative">
-            <img src="<?= htmlspecialchars($produit->image ?: '/assets/img/maquettes/ThieboudienneRouge.jpg') ?>" alt="<?= htmlspecialchars($produit->libelle) ?>" class="w-full h-full object-cover">
+            <img src="<?= htmlspecialchars($produit->image ?: '/assets/img/maquettes/ThieboudienneRouge.jpg') ?>" alt="<?= htmlspecialchars($produit->libelle) ?>" data-photo-plat style="view-transition-name:plat" class="w-full h-full object-cover">
             <?php if ($produit->disponible()): ?>
             <span class="absolute top-3 left-3 bg-green-50 text-green-700 text-xs font-bold px-2.5 py-1 rounded-full">En stock (<?= $produit->quantiteStock ?>)</span>
             <?php endif; ?>
@@ -74,8 +74,8 @@
         <h2 class="text-xl font-extrabold mb-6">Accompagnements & boissons recommandes</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
             <?php foreach ($suggestions as $s): ?>
-            <a href="/produits/<?= $s->id ?>" class="group rounded-xl border border-gray-100 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition">
-                <div class="h-28 overflow-hidden">
+            <a href="/produits/<?= $s->id ?>" data-plat class="group rounded-xl border border-gray-100 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition">
+                <div data-mv="assiette" class="h-28 overflow-hidden">
                     <img src="<?= htmlspecialchars($s->image ?: '/assets/img/maquettes/ThieboudienneRouge.jpg') ?>" alt="" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
                 </div>
                 <div class="p-3">

@@ -51,6 +51,7 @@ $profilActive = str_starts_with($chemin, '/profil');
         * { scrollbar-width: none; -ms-overflow-style: none; }
         *::-webkit-scrollbar { width: 0; height: 0; display: none; }
     </style>
+    <?php include VIEW_PATH . '/partials/mouvement.php'; ?>
 </head>
 <body class="font-sans text-gray-800 bg-white">
 <div id="overlay-panier" onclick="fermerPanier()" class="hidden fixed inset-0 bg-black/40 z-[55]"></div>
@@ -120,9 +121,9 @@ $profilActive = str_starts_with($chemin, '/profil');
 <?php endif; ?>
 
 
-    <div class="max-w-7xl mx-auto px-6 pt-20">
+    <div class="max-w-7xl mx-auto px-6 pt-14 sm:pt-20">
 
-        <header class="fixed top-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
+        <header id="entete" class="fixed top-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between py-3 sm:py-5 gap-2">
                 <a href="/" class="flex items-center gap-2 text-lg sm:text-xl font-extrabold shrink-0">
                     <span class="w-8 h-8 sm:w-10 sm:h-10 bg-primary rounded-lg flex items-center justify-center text-white">
@@ -159,7 +160,7 @@ $profilActive = str_starts_with($chemin, '/profil');
                                 <div id="liste-notifications" class="max-h-80 overflow-y-auto"></div>
                             </div>
                         </div>
-<button onclick="ouvrirPanier()" class="relative px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-primary-light text-primary text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+<button data-panier onclick="ouvrirPanier()" class="relative px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-primary-light text-primary text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
                             <i class="fa-solid fa-bag-shopping"></i> <span class="hidden sm:inline">Mon Panier</span>
                             <span id="badge-panier" class="hidden absolute -top-2 -right-2 bg-primary text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center"></span>
                         </button>
@@ -174,14 +175,14 @@ $profilActive = str_starts_with($chemin, '/profil');
 </form>
                     <?php else: ?>
                         <a href="/connexion" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-gray-200 text-xs sm:text-sm font-semibold hover:border-primary hover:text-primary transition whitespace-nowrap">Connexion</a>
-                        <a href="/inscription" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-primary text-white text-xs sm:text-sm font-semibold hover:bg-primary-dark transition whitespace-nowrap">Créer un compte</a>
+                        <a href="/inscription" class="hidden sm:inline-block px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-primary text-white text-xs sm:text-sm font-semibold hover:bg-primary-dark transition whitespace-nowrap">Créer un compte</a>
                     <?php endif; ?>
                 </div>
             </div>
         </header>
 
         <?php if ($flash = $_SESSION['flash'] ?? null): unset($_SESSION['flash']); ?>
-            <div class="mt-5 px-4 py-3 rounded-lg text-sm font-semibold <?= $flash['type'] === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700' ?>">
+            <div class="message-flash mt-5 px-4 py-3 rounded-lg text-sm font-semibold <?= $flash['type'] === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700' ?>">
                 <?= htmlspecialchars($flash['message']) ?>
             </div>
         <?php endif; ?>
@@ -301,7 +302,7 @@ $profilActive = str_starts_with($chemin, '/profil');
             </div>
 
             <?php if ($user && $user['role'] === 'CLIENT'): ?>
-                <button type="button" onclick="ouvrirPanier()" class="relative flex flex-col items-center gap-1 text-[11px] font-semibold text-gray-600 hover:text-primary transition">
+                <button type="button" data-panier onclick="ouvrirPanier()" class="relative flex flex-col items-center gap-1 text-[11px] font-semibold text-gray-600 hover:text-primary transition">
                     <span class="w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center">
                         <i class="fa-solid fa-bag-shopping"></i>
                     </span>
