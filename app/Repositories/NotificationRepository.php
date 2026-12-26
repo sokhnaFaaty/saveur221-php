@@ -31,9 +31,9 @@ class NotificationRepository implements NotificationRepositoryInterface
         return (int) $rows[0]->total;
     }
 
-    public function markAsRead(int $id): void
+    public function markAsRead(int $id, string $role): void
     {
-        Database::executeUpdate('UPDATE notifications SET lue = true WHERE id = ?', [$id]);
+        Database::executeUpdate('UPDATE notifications SET lue = true WHERE id = ? AND role_cible = ?', [$id, $role]);
     }
 
     public function findForClient(int $clientId): array

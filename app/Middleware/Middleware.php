@@ -11,6 +11,9 @@ class Middleware
     public static function auth(): void
     {
         if (!isConnected()) {
+            if (attendJson()) {
+                repondreJson(['erreur' => 'Connectez-vous pour continuer.', 'redirection' => '/connexion'], 401);
+            }
             View::redirect('/connexion');
         }
     }

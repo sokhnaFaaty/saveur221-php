@@ -60,9 +60,9 @@ class NotificationService
         return $this->notifications->countUnread($role);
     }
 
-    public function marquerLue(int $id): void
+    public function marquerLue(int $id, string $role): void
     {
-        $this->notifications->markAsRead($id);
+        $this->notifications->markAsRead($id, $role);
     }
 
     public function listerPourClient(int $clientId): array

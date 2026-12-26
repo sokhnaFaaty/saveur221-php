@@ -33,7 +33,7 @@
             <?php if ($produit->disponible() && (!isConnected() || hasRole('CLIENT'))): ?>
             <div class="mb-4">
                 <label class="block text-sm font-semibold mb-1.5">Instructions speciales pour la cuisine <span class="text-gray-400 font-normal">(optionnel)</span></label>
-                <input type="text" id="instructions" placeholder="Ex: Sans piment fort, sauce a part..."
+                <input type="text" id="instructions" maxlength="300" placeholder="Ex: Sans piment fort, sauce a part..."
                        class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
             </div>
 
@@ -55,8 +55,10 @@
             <button id="btn-ajouter" class="w-full py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary-dark transition">
                 Ajouter <span id="label-portions">1</span> portion(s) au Panier
             </button>
-            <?php elseif (!$produit->disponible()): ?>
+            <?php else: ?>
             <p class="text-3xl font-extrabold text-primary mb-4"><?= number_format($produit->prix, 0) ?> FCFA</p>
+            <?php endif; ?>
+            <?php if (!$produit->disponible()): ?>
             <span class="block text-center py-3 rounded-lg bg-gray-100 text-gray-400 font-semibold">Actuellement epuise</span>
             <?php endif; ?>
 
@@ -87,13 +89,13 @@
     <?php endif; ?>
 </div>
 
-<?php if ($produit->disponible()): ?>
+<?php if ($produit->disponible() && (!isConnected() || hasRole('CLIENT'))): ?>
 <script>
     let portions = 1;
-    const prixUnitaire = <?= $produit->prix ?>;
+    const prixUnitaire = <?= js($produit->prix) ?>;
 
     function changerPortions(delta) {
-        portions = Math.max(1, portions + delta);
+        portions = Math.min(<?= min(50, $produit->quantiteStock) ?>, Math.max(1, portions + delta));
         document.getElementById('nb-portions').textContent = portions;
         document.getElementById('label-portions').textContent = portions;
         document.getElementById('montant-total').textContent = (prixUnitaire * portions).toLocaleString() + ' FCFA';
@@ -102,9 +104,10 @@
     document.getElementById('btn-ajouter').addEventListener('click', () => {
         ajouterAuPanier({
             id: <?= $produit->id ?>,
-            nom: <?= json_encode($produit->libelle) ?>,
+            nom: <?= js($produit->libelle) ?>,
             prix: prixUnitaire,
-            image: <?= json_encode($produit->image ?: '/assets/img/maquettes/ThieboudienneRouge.jpg') ?>,
+            image: <?= js($produit->image ?: '/assets/img/maquettes/ThieboudienneRouge.jpg') ?>,
+            instructions: document.getElementById('instructions').value.trim(),
         }, portions);
     });
 </script>

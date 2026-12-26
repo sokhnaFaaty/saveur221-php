@@ -26,4 +26,9 @@ class RememberTokenRepository implements RememberTokenRepositoryInterface
     {
         Database::executeUpdate('DELETE FROM remember_tokens WHERE token_hash = ?', [$tokenHash]);
     }
+
+    public function deleteForUser(string $userType, int $userId): void
+    {
+        Database::executeUpdate('DELETE FROM remember_tokens WHERE user_type = ? AND user_id = ?', [$userType, $userId]);
+    }
 }

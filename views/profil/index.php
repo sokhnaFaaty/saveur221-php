@@ -5,12 +5,13 @@ $role      = $user['role'] ?? '';
 $profil    = $profil ?? null;
 $image     = $profil ? $profil->image : ($user['image'] ?? null);
 $telephone = $profil ? $profil->telephone : '';
-$adresse   = $profil && method_exists($profil, 'adresse') ? $profil->adresse : '';
+$adresse   = $profil?->adresse ?? '';
 ?>
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
     <form method="post" action="/profil" enctype="multipart/form-data" class="bg-white rounded-xl p-6 shadow-sm h-full">
+        <?= champCsrf() ?>
         <h2 class="font-bold mb-5"><i class="fa-regular fa-user text-primary"></i> Mes Informations Personnelles</h2>
 
         <div class="flex items-center gap-4 mb-5">
@@ -51,7 +52,7 @@ $adresse   = $profil && method_exists($profil, 'adresse') ? $profil->adresse : '
             </div>
 
             <div>
-                <label for="email" class="block font-semibold mb-1">Email professionnel <span class="text-primary">*</span></label>
+                <label for="email" class="block font-semibold mb-1">Email <span class="text-primary">*</span></label>
                 <input type="email" id="email" name="email" value="<?= htmlspecialchars(ancienneValeur('email', (string) ($profil?->email ?? ''))) ?>"
                        class="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition <?= erreurChamp('email') !== '' ? 'border-red-500' : '' ?>">
                 <?php if ($erreur = erreurChamp('email')): ?><p class="text-red-500 text-xs mt-1"><?= htmlspecialchars($erreur) ?></p><?php endif; ?>
@@ -76,6 +77,7 @@ $adresse   = $profil && method_exists($profil, 'adresse') ? $profil->adresse : '
     </form>
 
     <form method="post" action="/profil/mot-de-passe" class="bg-white rounded-xl p-6 shadow-sm h-full">
+        <?= champCsrf() ?>
         <h2 class="font-bold mb-5"><i class="fa-solid fa-lock text-primary"></i> Sécurité & Mot de Passe</h2>
         <div class="space-y-3 text-sm">
             <div>
@@ -86,14 +88,14 @@ $adresse   = $profil && method_exists($profil, 'adresse') ? $profil->adresse : '
             </div>
             <div>
                 <label for="nouveau_mot_de_passe" class="block font-semibold mb-1">Nouveau mot de passe <span class="text-primary">*</span></label>
-                <input type="password" id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" minlength="6" autocomplete="new-password"
-                       placeholder="Au moins 6 caractères"
+                <input type="password" id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" minlength="8" autocomplete="new-password"
+                       placeholder="Au moins 8 caractères"
                        class="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition <?= erreurChamp('nouveau_mot_de_passe') !== '' ? 'border-red-500' : '' ?>">
                 <?php if ($erreur = erreurChamp('nouveau_mot_de_passe')): ?><p class="text-red-500 text-xs mt-1"><?= htmlspecialchars($erreur) ?></p><?php endif; ?>
             </div>
             <div>
                 <label for="confirmation" class="block font-semibold mb-1">Confirmer le nouveau mot de passe <span class="text-primary">*</span></label>
-                <input type="password" id="confirmation" name="confirmation" minlength="6" autocomplete="new-password"
+                <input type="password" id="confirmation" name="confirmation" minlength="8" autocomplete="new-password"
                        class="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition <?= erreurChamp('confirmation') !== '' ? 'border-red-500' : '' ?>">
                 <?php if ($erreur = erreurChamp('confirmation')): ?><p class="text-red-500 text-xs mt-1"><?= htmlspecialchars($erreur) ?></p><?php endif; ?>
             </div>

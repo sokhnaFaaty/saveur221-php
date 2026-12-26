@@ -7,6 +7,8 @@ namespace App\Services;
 use App\Interfaces\ClientRepositoryInterface;
 use App\Interfaces\RememberTokenRepositoryInterface;
 use App\Interfaces\UtilisateurRepositoryInterface;
+use App\Models\Client;
+use App\Models\Utilisateur;
 use Exceptions\AuthException;
 
 class AuthService
@@ -14,10 +16,14 @@ class AuthService
     public const COOKIE_NAME = 'remember_me';
     public const COOKIE_DUREE = 30 * 24 * 3600; // 30 jours
 
+    // Empreinte d'un mot de passe inexistant, pour comparer meme sans compte.
+    private const EMPREINTE_FICTIVE = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+
     public function __construct(
         private ClientRepositoryInterface $clients,
         private UtilisateurRepositoryInterface $utilisateurs,
         private RememberTokenRepositoryInterface $tokens,
+        private LimiteurConnexion $limiteur,
     ) {}
 
     public function authentifier(string $identifiant, string $motDePasse, bool $seSouvenir = false): array
@@ -30,39 +36,73 @@ class AuthService
         }
 
         $identifiant = (string) preg_replace('/\s+/', '', $identifiant);
+        $this->limiteur->verifier($identifiant);
+
         $client = $this->clients->findByEmail($identifiant);
         if ($client === null && !str_contains($identifiant, '@')) {
             $client = $this->clients->findByTelephone($identifiant);
         }
-
-        if ($client !== null) {
-            if (!password_verify($motDePasse, $client->motDePasse)) {
-                throw new AuthException('Mot de passe incorrect.');
-            }
-
-            return $this->connecter('CLIENT', $client->id, [
-                'id' => $client->id, 'nom' => $client->nom, 'prenom' => $client->prenom,
-                'email' => $client->email, 'role' => 'CLIENT', 'image' => $client->image,
-            ], $seSouvenir);
-        }
-
         $utilisateur = $this->utilisateurs->findByEmail($identifiant);
 
-        if ($utilisateur !== null) {
-            if (!password_verify($motDePasse, $utilisateur->motDePasse)) {
-                throw new AuthException('Mot de passe incorrect.');
+        // Le meme email peut exister cote client et cote staff : c'est le mot de passe qui tranche.
+        foreach (['CLIENT' => $client, 'UTILISATEUR' => $utilisateur] as $type => $compte) {
+            if ($compte === null || !password_verify($motDePasse, $compte->motDePasse)) {
+                continue;
             }
-            if (!$utilisateur->actif) {
+            if ($type === 'UTILISATEUR' && !$compte->actif) {
                 throw new AuthException('Ce compte a ete desactive. Contactez un administrateur.');
             }
 
-            return $this->connecter('UTILISATEUR', $utilisateur->id, [
-                'id' => $utilisateur->id, 'nom' => $utilisateur->nom, 'prenom' => $utilisateur->prenom,
-                'email' => $utilisateur->email, 'role' => $utilisateur->role, 'image' => $utilisateur->image,
-            ], $seSouvenir);
+            $this->limiteur->effacer($identifiant);
+            return $this->connecter($type, $compte, $seSouvenir);
         }
 
-        throw new AuthException('Aucun compte associe a cet email ou numero de telephone.');
+        if ($client === null && $utilisateur === null) {
+            // Meme duree de reponse que le compte existe ou non.
+            password_verify($motDePasse, self::EMPREINTE_FICTIVE);
+        }
+
+        $this->limiteur->enregistrerEchec($identifiant);
+        throw new AuthException('Identifiant ou mot de passe incorrect.');
+    }
+
+    /** Appelee a chaque page : relit le compte en base pour que tout changement compte tout de suite. */
+    public function synchroniserSession(): void
+    {
+        $user = $_SESSION['user'] ?? null;
+        if ($user === null) {
+            $this->loginFromRememberToken();
+            return;
+        }
+
+        $type = ($user['role'] ?? '') === 'CLIENT' ? 'CLIENT' : 'UTILISATEUR';
+        $compte = $this->trouverCompteActif($type, (int) ($user['id'] ?? 0));
+        $empreinte = $compte === null ? '' : $this->empreinte($compte);
+
+        // Compte supprime, desactive, ou mot de passe change depuis un autre appareil.
+        if ($compte === null || ($user['empreinte'] ?? $empreinte) !== $empreinte) {
+            $this->oublierCookie();
+            session_regenerate_id(true);
+            unset($_SESSION['user'], $_SESSION['csrf']);
+            return;
+        }
+
+        $_SESSION['user'] = $this->donneesSession($type, $compte);
+    }
+
+    /** Apres un changement de mot de passe : les autres appareils sont deconnectes. */
+    public function apresChangementMotDePasse(): void
+    {
+        $user = $_SESSION['user'];
+        $type = $user['role'] === 'CLIENT' ? 'CLIENT' : 'UTILISATEUR';
+        $this->tokens->deleteForUser($type, (int) $user['id']);
+        $this->oublierCookie();
+        session_regenerate_id(true);
+
+        $compte = $this->trouverCompteActif($type, (int) $user['id']);
+        if ($compte !== null) {
+            $_SESSION['user'] = $this->donneesSession($type, $compte);
+        }
     }
 
     public function loginFromRememberToken(): bool
@@ -83,23 +123,15 @@ class AuthService
         }
 
         [$userType, $userId] = $trouve;
-
-        if ($userType === 'CLIENT') {
-            $client = $this->clients->findById($userId);
-            if ($client === null) {
-                return false;
-            }
-            $_SESSION['user'] = ['id' => $client->id, 'nom' => $client->nom, 'prenom' => $client->prenom,
-                'email' => $client->email, 'role' => 'CLIENT', 'image' => $client->image];
-            return true;
-        }
-
-        $utilisateur = $this->utilisateurs->findById($userId);
-        if ($utilisateur === null || !$utilisateur->actif) {
+        $compte = $this->trouverCompteActif($userType, $userId);
+        if ($compte === null) {
+            $this->tokens->deleteForUser($userType, $userId);
+            $this->oublierCookie();
             return false;
         }
-        $_SESSION['user'] = ['id' => $utilisateur->id, 'nom' => $utilisateur->nom, 'prenom' => $utilisateur->prenom,
-            'email' => $utilisateur->email, 'role' => $utilisateur->role, 'image' => $utilisateur->image];
+
+        session_regenerate_id(true);
+        $_SESSION['user'] = $this->donneesSession($userType, $compte);
         return true;
     }
 
@@ -110,20 +142,52 @@ class AuthService
             $this->tokens->deleteByHash(hash('sha256', $token));
         }
         $this->oublierCookie();
-        unset($_SESSION['user']);
+        $_SESSION = [];
+        session_regenerate_id(true);
     }
 
-    private function connecter(string $userType, int $userId, array $donneesSession, bool $seSouvenir): array
+    private function trouverCompteActif(string $type, int $id): Client|Utilisateur|null
     {
+        if ($type === 'CLIENT') {
+            return $this->clients->findById($id);
+        }
+        $utilisateur = $this->utilisateurs->findById($id);
+        return $utilisateur !== null && $utilisateur->actif ? $utilisateur : null;
+    }
+
+    /** @return array<string, mixed> */
+    private function donneesSession(string $type, Client|Utilisateur $compte): array
+    {
+        return [
+            'id' => $compte->id, 'nom' => $compte->nom, 'prenom' => $compte->prenom,
+            'email' => $compte->email, 'image' => $compte->image,
+            'role' => $type === 'CLIENT' ? 'CLIENT' : $compte->role,
+            'empreinte' => $this->empreinte($compte),
+        ];
+    }
+
+    // Change en meme temps que le mot de passe, sans le reveler.
+    private function empreinte(Client|Utilisateur $compte): string
+    {
+        return substr(hash('sha256', $compte->motDePasse), 0, 16);
+    }
+
+    private function connecter(string $userType, Client|Utilisateur $compte, bool $seSouvenir): array
+    {
+        // Nouvel identifiant de session et nouveau jeton CSRF a chaque connexion.
+        session_regenerate_id(true);
+        unset($_SESSION['csrf'], $_SESSION['anciennes'], $_SESSION['erreurs']);
+
+        $donneesSession = $this->donneesSession($userType, $compte);
         $_SESSION['user'] = $donneesSession;
 
         if ($seSouvenir) {
             $token = bin2hex(random_bytes(32));
-            $this->tokens->create($userType, $userId, hash('sha256', $token),
+            $this->tokens->create($userType, $compte->id, hash('sha256', $token),
                 date('Y-m-d H:i:s', time() + self::COOKIE_DUREE));
             setcookie(self::COOKIE_NAME, $token, [
                 'expires' => time() + self::COOKIE_DUREE, 'path' => '/',
-                'secure' => false, 'httponly' => true, 'samesite' => 'Lax',
+                'secure' => estHttps(), 'httponly' => true, 'samesite' => 'Lax',
             ]);
         }
 
@@ -132,8 +196,9 @@ class AuthService
 
     private function oublierCookie(): void
     {
-        setcookie(self::COOKIE_NAME, '', ['expires' => time() - 3600, 'path' => '/']);
+        setcookie(self::COOKIE_NAME, '', [
+            'expires' => time() - 3600, 'path' => '/',
+            'secure' => estHttps(), 'httponly' => true, 'samesite' => 'Lax',
+        ]);
     }
-    
-    
 }

@@ -6,7 +6,9 @@ namespace App\Services;
 
 use App\Interfaces\CommandeRepositoryInterface;
 use App\Interfaces\PaiementRepositoryInterface;
+use App\Models\Commande;
 use App\Models\Paiement;
+use Core\Database;
 use Exceptions\CommandeInexistanteException;
 use Exceptions\MontantPaiementInvalideException;
 use Exceptions\ValidationException;
@@ -36,8 +38,19 @@ class PaiementService
             throw new MontantPaiementInvalideException('Le montant doit etre positif.', 'montant');
         }
 
+        return Database::transaction(fn () => $this->encaisser($commandeId, $montant, $moyen));
+    }
+
+    private function encaisser(int $commandeId, float $montant, string $moyen): Paiement
+    {
+        // Verrou : deux encaissements simultanes ne peuvent pas depasser le total.
+        $this->commandes->verrouiller($commandeId);
         $commande = $this->commandes->findById($commandeId)
             ?? throw new CommandeInexistanteException("Aucune commande trouvee avec l'id $commandeId");
+
+        if ($commande->statut === Commande::ANNULEE) {
+            throw new ValidationException('Cette commande est annulee, elle ne peut plus etre encaissee.', 'montant');
+        }
 
         $montantRestant = $commande->total - $this->paiements->sommePaiements($commandeId);
         if ($montant > $montantRestant) {

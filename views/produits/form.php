@@ -3,6 +3,7 @@
 <div class="bg-white rounded-xl p-6 shadow-sm max-w-2xl">
     <h1 class="text-xl font-extrabold mb-5"><?= $produit ? 'Modifier un plat' : 'Ajouter un plat' ?></h1>
     <form method="post" action="<?= $produit ? '/produits/' . $produit->id . '/update' : '/produits' ?>" enctype="multipart/form-data" class="space-y-4">
+        <?= champCsrf() ?>
         <div>
             <label class="block text-sm font-semibold mb-1">Nom du plat</label>
             <input type="text" name="libelle" value="<?= htmlspecialchars(ancienneValeur('libelle', (string) ($produit->libelle ?? ''))) ?>" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm <?= erreurChamp('libelle') !== '' ? 'border-red-500' : '' ?>">

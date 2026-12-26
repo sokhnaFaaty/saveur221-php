@@ -1,4 +1,4 @@
 <?php
 declare(strict_types=1);
 namespace Exceptions;
-class CategorieInexistanteException extends AppException {}
+class CategorieInexistanteException extends NotFoundException {}

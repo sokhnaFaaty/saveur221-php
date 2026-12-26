@@ -35,6 +35,11 @@ class Router
 
     public function dispatch(string $method, string $path): void
     {
+        // HEAD = GET sans le corps (moteurs de recherche, outils de surveillance).
+        if ($method === 'HEAD') {
+            $method = 'GET';
+        }
+
         foreach ($this->routes as $route) {
             if ($route['method'] !== $method) {
                 continue;
@@ -62,6 +67,7 @@ class Router
                 return;
             } catch (AppException $e) {
                 $this->handleException($e);
+                return;
             }
         }
 
@@ -98,9 +104,16 @@ class Router
 
     private function verifyCsrf(): void
     {
-        if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['_token'] ?? '')) {
-            http_response_code(419);
-            flash('error', 'Jeton de sécurité invalide, veuillez réessayer.');
+        $attendu = $_SESSION['csrf'] ?? '';
+        $recu = $_POST['_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+
+        // Un jeton vide n'est jamais valable : sinon il suffirait de ne rien envoyer.
+        if (!is_string($recu) || $attendu === '' || !hash_equals($attendu, $recu)) {
+            $message = 'Votre session a expiré, veuillez réessayer.';
+            if (attendJson()) {
+                repondreJson(['erreur' => $message], 419);
+            }
+            flash('error', $message);
             View::redirectBack();
         }
     }
@@ -115,8 +128,7 @@ class Router
 
         if ($e instanceof \Exceptions\AuthException) {
             flash('error', $e->getMessage());
-            View::redirect('/login');
-            return;
+            View::redirect('/connexion');
         }
 
         flash('error', $e->getMessage());

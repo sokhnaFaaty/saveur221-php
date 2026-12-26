@@ -8,7 +8,10 @@ $role = $user['role'] ?? null;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= jetonCsrf() ?>">
     <title><?= isset($title) ? htmlspecialchars((string) $title) . ' - ' : '' ?>Saveur 221</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <script src="/assets/js/images.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -17,7 +20,7 @@ $role = $user['role'] ?? null;
             theme: { extend: {
                 colors: { primary: { DEFAULT: '#A8291A', dark: '#8A2013', light: '#FBECEA' }, bgdash: '#F0F6FF' },
             fontFamily: { sans: ['Open Sans', 'sans-serif'] },
-            } } },
+            } },
         };
     </script>
     <style>
@@ -26,6 +29,7 @@ $role = $user['role'] ?? null;
         *::-webkit-scrollbar { width: 0; height: 0; display: none; }
     </style>
 </head>
+<body class="font-sans bg-[#F0F6FF] text-gray-800 flex h-screen overflow-hidden">
 
 <div id="modal-confirmation" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6">
@@ -46,13 +50,13 @@ $role = $user['role'] ?? null;
         <div class="flex items-center gap-3">
             <button type="button" onclick="fermerConfirmation()" class="flex-1 py-2.5 rounded-lg border border-gray-200 text-sm font-semibold hover:bg-gray-50 transition">Annuler</button>
             <form method="post" class="flex-1">
+                <?= champCsrf() ?>
                 <button type="submit" class="w-full py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition">Supprimer</button>
             </form>
         </div>
     </div>
 </div>
 <script src="/assets/js/confirm-modal.js"></script>
-<body class="font-sans bg-[#F0F6FF] text-gray-800 flex h-screen overflow-hidden">
 
 <aside class="hidden md:flex w-64 bg-gray-950 text-gray-300 flex-col shrink-0">
     <div class="p-6 border-b border-white/10">
@@ -98,9 +102,12 @@ $role = $user['role'] ?? null;
         <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-amber-400 hover:bg-white/5 transition">
             <i class="fa-solid fa-globe w-4"></i> Voir le site public
         </a>
-        <a href="/deconnexion" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-400 hover:bg-white/5 transition">
+        <form method="post" action="/deconnexion" class="contents">
+<?= champCsrf() ?>
+<button type="submit" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-400 hover:bg-white/5 transition w-full text-left">
             <i class="fa-solid fa-arrow-right-from-bracket w-4"></i> Déconnexion
-        </a>
+        </button>
+</form>
     </div>
 </aside>
 
@@ -180,7 +187,10 @@ $role = $user['role'] ?? null;
                 <a href="/staff" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold <?= $estActif('/staff') ? 'bg-primary-light text-primary' : 'text-gray-700 hover:bg-gray-50' ?>"><i class="fa-solid fa-user-group w-4 text-primary"></i> Équipe Staff</a>
                 <?php endif; ?>
                 <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-globe w-4 text-primary"></i> Voir le site public</a>
-                <a href="/deconnexion" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50"><i class="fa-solid fa-arrow-right-from-bracket w-4 text-primary"></i> Déconnexion</a>
+                <form method="post" action="/deconnexion" class="contents">
+<?= champCsrf() ?>
+<button type="submit" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 w-full text-left"><i class="fa-solid fa-arrow-right-from-bracket w-4 text-primary"></i> Déconnexion</button>
+</form>
             </div>
         </div>
 

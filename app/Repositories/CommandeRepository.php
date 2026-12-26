@@ -60,10 +60,7 @@ class CommandeRepository implements CommandeRepositoryInterface
             throw new ValidationException('Le panier est vide.');
         }
 
-        $pdo = Database::connect();
-        $pdo->beginTransaction();
-
-        try {
+        return Database::transaction(function () use ($clientId, $lignesPanier) {
             // 1. On cree la commande avec un numero provisoire (unique),
             //    car on a besoin de l'id auto-genere pour construire le vrai numero.
             $rows = Database::executeSelect(
@@ -81,12 +78,12 @@ class CommandeRepository implements CommandeRepositoryInterface
             //    facilement falsifiable depuis le navigateur), on diminue le stock, on insere la ligne.
             $total = 0.0;
             foreach ($lignesPanier as $item) {
-                $produit = $this->produits->findById((int) $item['produit_id']);
+                $produit = $this->produits->findById($item['produit_id']);
                 if ($produit === null) {
                     throw new ProduitInexistantException("Produit introuvable : {$item['produit_id']}");
                 }
 
-                $quantite = (int) $item['quantite'];
+                $quantite = $item['quantite'];
                 $this->produits->diminuerStock($produit->id, $quantite); // leve StockInsuffisantException si besoin
 
                 $sousTotal = $produit->prix * $quantite;
@@ -95,24 +92,25 @@ class CommandeRepository implements CommandeRepositoryInterface
                 Database::executeUpdate(
                     'INSERT INTO ligne_commandes (quantite, prix_unitaire, sous_total, produit_id, commande_id, instructions_speciales)
                      VALUES (?, ?, ?, ?, ?, ?)',
-                    [$quantite, $produit->prix, $sousTotal, $produit->id, $commandeId, $item['instructions'] ?? null]
+                    [$quantite, $produit->prix, $sousTotal, $produit->id, $commandeId, $item['instructions']]
                 );
             }
 
             Database::executeUpdate('UPDATE commandes SET total = ? WHERE id = ?', [$total, $commandeId]);
 
             $numeroFacture = sprintf('FAC-%s-%05d', date('Y'), $commandeId);
-Database::executeUpdate(
-    'INSERT INTO factures (numero, montant_total, commande_id) VALUES (?, ?, ?)',
-    [$numeroFacture, $total, $commandeId]
-);
+            Database::executeUpdate(
+                'INSERT INTO factures (numero, montant_total, commande_id) VALUES (?, ?, ?)',
+                [$numeroFacture, $total, $commandeId]
+            );
 
-            $pdo->commit();
             return $this->findById($commandeId);
-        } catch (\Throwable $e) {
-            $pdo->rollBack();
-            throw $e;
-        }
+        });
+    }
+
+    public function verrouiller(int $id): void
+    {
+        Database::executeSelect('SELECT id FROM commandes WHERE id = ? FOR UPDATE', [$id]);
     }
 
     public function updateStatut(int $id, string $statut): void

@@ -107,6 +107,8 @@ class UploadService
         curl_setopt_array($ch, [
             CURLOPT_POST => true,
             CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 30,
             CURLOPT_POSTFIELDS => array_merge($paramsAEnvoyer, [
                 'file'      => new \CURLFile($tmpName),
                 'api_key'   => (string) $this->cloudinary['api_key'],
@@ -120,13 +122,15 @@ class UploadService
         curl_close($ch);
 
         if ($erreur !== '' || !is_string($reponse)) {
-            throw new ValidationException('Echec de la communication avec Cloudinary (' . $erreur . ').');
+            error_log('Cloudinary injoignable : ' . $erreur);
+            throw new ValidationException("L'envoi de l'image a echoue, reessayez dans un instant.");
         }
 
         $donnees = json_decode($reponse, true);
         if (!is_array($donnees) || empty($donnees['secure_url'])) {
             $message = $donnees['error']['message'] ?? $donnees['message'] ?? $reponse;
-            throw new ValidationException("Cloudinary a refuse l'image (HTTP $code) : $message");
+            error_log("Cloudinary a refuse l'image (HTTP $code) : $message");
+            throw new ValidationException("L'image a ete refusee, essayez avec un autre fichier.");
         }
 
         return (string) $donnees['secure_url'];

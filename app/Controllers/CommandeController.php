@@ -11,6 +11,8 @@ use Exceptions\AppException;
 
 class CommandeController extends Controller
 {
+    private const STATUTS = ['EN_ATTENTE', 'EN_PREPARATION', 'PRETE', 'RETIREE', 'ANNULEE'];
+
     public function __construct(
         private CommandeService $commandeService,
         private \App\Interfaces\FactureRepositoryInterface $factures,
@@ -24,15 +26,27 @@ class CommandeController extends Controller
     // Client : passe une commande a partir du panier (JSON envoye par le JS)
     public function store(): never
     {
+        $panier = $this->input()['lignes'] ?? [];
+
         try {
-            $panier = $this->input()['lignes'] ?? [];
-            $commande = $this->commandeService->passerCommande((int) ($_SESSION['user']['id']), $panier);
-            flash('success', "Commande {$commande->numCommande} enregistree.");
-            View::redirect('/mes-commandes');
+            $commande = $this->commandeService->passerCommande(
+                (int) $_SESSION['user']['id'],
+                is_array($panier) ? $panier : []
+            );
         } catch (AppException $e) {
+            // Le JS garde le panier et affiche le message : rien n'est perdu.
+            if (attendJson()) {
+                repondreJson(['erreur' => $e->getMessage()], 422);
+            }
             flash('error', $e->getMessage());
-            View::redirect('/produits');
+            View::redirect('/catalogue');
         }
+
+        flash('success', "Commande {$commande->numCommande} enregistree.");
+        if (attendJson()) {
+            repondreJson(['redirection' => View::baseUrl() . '/mes-commandes'], 201);
+        }
+        View::redirect('/mes-commandes');
     }
 
     // Client : historique de ses commandes
@@ -52,7 +66,17 @@ class CommandeController extends Controller
             }
         }
 
-        $paginationCommandes = paginer($commandes, (int) $this->value('page_commandes', 1), 6);
+        // Le filtre s'applique a toutes les commandes, avant la pagination.
+        $statut = (string) $this->value('statut', '');
+        $recherche = mb_strtolower(trim((string) $this->value('recherche', '')));
+        $filtrees = array_values(array_filter($commandes, fn ($c) =>
+            (!in_array($statut, self::STATUTS, true) || $c->statut === $statut)
+            && ($recherche === ''
+                || str_contains(mb_strtolower($c->numCommande), $recherche)
+                || str_contains(date('d/m/Y', strtotime($c->dateCommande)), $recherche))
+        ));
+
+        $paginationCommandes = paginer($filtrees, (int) $this->value('page_commandes', 1), 6);
         $paginationAvis = paginer($mesAvis, (int) $this->value('page_avis', 1), 6);
 
         $commandesAvecPaiements = array_values(array_filter($commandes, fn($c) => ($paiementsParCommande[$c->id] ?? []) !== []));
@@ -63,7 +87,7 @@ class CommandeController extends Controller
             'commandes' => $paginationCommandes['items'],
             'pageCommandes' => $paginationCommandes['page'],
             'totalPagesCommandes' => $paginationCommandes['totalPages'],
-            'totalCommandes' => $paginationCommandes['total'],
+            'totalCommandes' => count($commandes),
             'paiementsParCommande' => $paiementsParCommande,
             'avisParCommande' => $avisParCommande,
             'mesAvis' => $paginationAvis['items'],
@@ -74,14 +98,14 @@ class CommandeController extends Controller
             'pageFactures' => $paginationFactures['page'],
             'totalPagesFactures' => $paginationFactures['totalPages'],
             'onglet' => $this->value('onglet', 'commandes'),
-            'vue' => $this->value('vue', 'cartes'),
+            'vue' => $this->value('vue', 'cartes') === 'tableau' ? 'tableau' : 'cartes',
         ], 'layouts/public');
     }
 
     public function show(int $id): string
     {
         try {
-            $commande = $this->commandeService->consulterCommande($id);
+            $commande = $this->commandeService->consulterCommandePour($_SESSION['user'], $id);
             return View::render('commandes/show', ['title' => $commande->numCommande, 'commande' => $commande], 'layouts/public');
         } catch (AppException $e) {
             http_response_code(404);
@@ -154,17 +178,17 @@ class CommandeController extends Controller
     public function annuler(int $id): never
     {
         try {
-            $this->commandeService->annulerCommande($id);
+            $this->commandeService->annulerCommandePour($_SESSION['user'], $id);
             flash('success', 'Commande annulee, stock restaure.');
         } catch (AppException $e) {
             flash('error', $e->getMessage());
         }
-        View::redirect('/commandes');
+        View::redirect(hasRole('CLIENT') ? '/mes-commandes' : '/commandes');
     }
 
     public function facture(int $id): string
 {
-    $commande = $this->commandeService->consulterCommande($id);
+    $commande = $this->commandeService->consulterCommandePour($_SESSION['user'], $id);
     $facture = $this->factures->findByCommande($id);
 
     return View::render('commandes/facture', [
@@ -177,10 +201,10 @@ class CommandeController extends Controller
     public function facturePdf(int $id): never
     {
         try {
-            $commande = $this->commandeService->consulterCommande($id);
+            $commande = $this->commandeService->consulterCommandePour($_SESSION['user'], $id);
         } catch (AppException $e) {
             http_response_code(404);
-            echo View::render('errors/404', ['title' => 'Facture introuvable'], 'layouts/public');
+            echo View::render('errors/404', ['title' => 'Facture introuvable'], null);
             exit;
         }
 

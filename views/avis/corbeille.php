@@ -27,6 +27,7 @@
         <p class="text-sm text-gray-600 italic mb-4 flex-1">"<?= htmlspecialchars((string) $a->commentaire) ?>"</p>
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-50">
             <form method="post" action="/avis/<?= $a->id ?>/restaurer">
+                <?= champCsrf() ?>
                 <button class="px-3 py-1.5 rounded-lg border border-green-200 text-green-700 text-xs font-semibold hover:bg-green-50 transition">
                     <i class="fa-solid fa-rotate-left"></i> Restaurer
                 </button>

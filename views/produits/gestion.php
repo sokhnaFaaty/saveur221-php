@@ -143,6 +143,7 @@
             <button type="button" onclick="fermerDrawerProduit()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form method="post" id="form-produit" action="/produits" enctype="multipart/form-data" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+            <?= champCsrf() ?>
             <input type="hidden" id="produit_id" name="id" value="">
             <div>
                 <label class="block text-sm font-semibold mb-1">Nom du plat</label>

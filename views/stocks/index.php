@@ -63,6 +63,7 @@
                 </td>
                 <td class="px-4 py-3">
                     <form method="post" action="/stocks/<?= $plat->id ?>/approvisionner">
+                        <?= champCsrf() ?>
                         <input type="hidden" name="quantite" value="10">
                         <button type="submit" class="px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition" style="background-color:#A8291A">
                             <i class="fa-solid fa-plus"></i> +10 Portions
@@ -106,6 +107,7 @@
             </div>
         </div>
         <form method="post" action="/stocks/<?= $plat->id ?>/approvisionner" class="flex items-center gap-2">
+            <?= champCsrf() ?>
             <input type="hidden" name="quantite" value="10">
             <div class="flex items-center gap-1 bg-gray-50 rounded-lg px-1 py-1" aria-hidden="true">
                 <span class="w-8 h-8 flex items-center justify-center rounded-md text-gray-500 font-bold">-</span>

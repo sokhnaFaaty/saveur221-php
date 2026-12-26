@@ -43,8 +43,11 @@ class View
     {
         $referer = $_SERVER['HTTP_REFERER'] ?? '';
         $base = self::baseUrl();
+        $hote = parse_url($referer, PHP_URL_HOST);
+        $hoteSite = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
 
-        if ($referer !== '') {
+        // On ne renvoie que vers une page de notre propre site.
+        if ($referer !== '' && $hote !== null && $hote === $hoteSite) {
             header('Location: ' . $referer);
             exit;
         }

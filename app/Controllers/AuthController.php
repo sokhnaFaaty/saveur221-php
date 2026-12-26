@@ -28,10 +28,9 @@ class AuthController extends Controller
     {
         $anciennes = [
             'email' => (string) $this->value('email', ''),
-            'mot_de_passe' => (string) $this->value('mot_de_passe', ''),
         ];
         $identifiant = trim($anciennes['email']);
-        $motDePasse = $anciennes['mot_de_passe'];
+        $motDePasse = (string) $this->value('mot_de_passe', '');
         $seSouvenir = (bool) $this->value('se_souvenir', false);
 
         try {
@@ -62,11 +61,9 @@ class AuthController extends Controller
             'telephone'             => (string) $this->value('telephone', ''),
             'quartier_de_livraison' => (string) $this->value('quartier_de_livraison', ''),
             'email'                 => (string) $this->value('email', ''),
-            'mot_de_passe'          => (string) $this->value('mot_de_passe', ''),
-            'confirmation'          => (string) $this->value('confirmation', ''),
         ];
-        $motDePasse = $anciennes['mot_de_passe'];
-        $confirmation = $anciennes['confirmation'];
+        $motDePasse = (string) $this->value('mot_de_passe', '');
+        $confirmation = (string) $this->value('confirmation', '');
 
         if ($motDePasse !== $confirmation) {
             flashErreurs(['confirmation' => 'Les mots de passe ne correspondent pas.'], $anciennes);

@@ -34,7 +34,12 @@ require __DIR__ . '/../vendor/autoload.php';
 
 Dotenv::createImmutable(dirname(__DIR__))->safeLoad();
 
-session_start();
+// Les details techniques vont dans le journal du serveur, jamais a l'ecran.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
+envoyerEntetesSecurite();
+demarrerSession();
 
 define('VIEW_PATH', dirname(__DIR__) . '/views');
 
@@ -51,7 +56,6 @@ $container->bind(PaiementRepositoryInterface::class, fn () => new PaiementReposi
 $container->bind(RecuRepositoryInterface::class, fn () => new RecuRepository());
 $container->bind(NotificationRepositoryInterface::class, fn () => new NotificationRepository());
 $container->bind(AvisRepositoryInterface::class, fn () => new AvisRepository());
-$container->bind(\App\Interfaces\PaiementRepositoryInterface::class, fn () => new \App\Repositories\PaiementRepository());
 
 $router = new Router($container);
 require __DIR__ . '/../routes/web.php';
@@ -67,11 +71,18 @@ if ($path === '') {
 }
 
 try {
+    // Reconnecte via "Se souvenir de moi" et deconnecte les comptes desactives ou supprimes.
+    $container->make(\App\Services\AuthService::class)->synchroniserSession();
+
     $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);
 } catch (\Throwable $e) {
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    error_log((string) $e);
     http_response_code(500);
     echo View::render('errors/500', [
         'title'   => 'Erreur serveur',
-        'message' => $e->getMessage(),
+        'message' => ($_ENV['APP_DEBUG'] ?? '') === 'true' ? $e->getMessage() : '',
     ], null);
 }

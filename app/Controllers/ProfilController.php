@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Services\AuthService;
 use App\Services\ProfilService;
 use App\Services\UploadService;
 use Core\View;
@@ -14,6 +15,7 @@ class ProfilController extends Controller
     public function __construct(
         private ProfilService $profil,
         private UploadService $uploads,
+        private AuthService $auth,
     ) {}
 
     public function index(): string
@@ -63,6 +65,7 @@ class ProfilController extends Controller
                 $anciennes['nouveau_mot_de_passe'],
                 $anciennes['confirmation'],
             );
+            $this->auth->apresChangementMotDePasse();
 
             flash('success', 'Mot de passe mis a jour avec succes.');
         } catch (AppException $e) {

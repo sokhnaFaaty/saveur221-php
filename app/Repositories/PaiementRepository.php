@@ -36,10 +36,7 @@ class PaiementRepository implements PaiementRepositoryInterface
 
     public function create(int $commandeId, float $montant, string $moyen): Paiement
     {
-        $pdo = Database::connect();
-        $pdo->beginTransaction();
-
-        try {
+        return Database::transaction(function () use ($commandeId, $montant, $moyen) {
             $rows = Database::executeSelect(
                 'INSERT INTO paiements (montant, commande_id, moyen) VALUES (?, ?, ?) RETURNING id, date_paiement',
                 [$montant, $commandeId, $moyen]
@@ -52,11 +49,7 @@ class PaiementRepository implements PaiementRepositoryInterface
                 [$numeroRecu, $montant, $paiementId]
             );
 
-            $pdo->commit();
             return new Paiement($paiementId, $montant, $rows[0]->date_paiement, $commandeId, $moyen);
-        } catch (\Throwable $e) {
-            $pdo->rollBack();
-            throw $e;
-        }
+        });
     }
 }

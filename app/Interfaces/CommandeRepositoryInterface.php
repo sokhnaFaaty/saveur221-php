@@ -26,4 +26,7 @@ interface CommandeRepositoryInterface
     public function create(int $clientId, array $lignesPanier): Commande;
 
     public function updateStatut(int $id, string $statut): void;
+
+    /** Bloque la commande jusqu'a la fin de la transaction (evite deux operations en meme temps). */
+    public function verrouiller(int $id): void;
 }

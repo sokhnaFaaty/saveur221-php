@@ -25,7 +25,7 @@ public function findAll(): array
 
     public function findByEmail(string $email): ?Client
     {
-        $sql = 'SELECT * FROM clients WHERE email = ?' . self::NON_SUPPRIME;
+        $sql = 'SELECT * FROM clients WHERE LOWER(email) = LOWER(?)' . self::NON_SUPPRIME;
         $rows = Database::executeSelect($sql, [$email]);
         return $rows === [] ? null : Client::fromRow($rows[0]);
     }

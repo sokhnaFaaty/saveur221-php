@@ -208,7 +208,7 @@ $images = [
             <img src="<?= $images['brochettes'] ?>" alt="Brochettes au feu de bois" class="rounded-2xl w-full h-80 md:h-[420px] object-cover shadow-xl">
             <div class="absolute bottom-4 left-4 bg-white rounded-lg px-4 py-3 shadow-lg">
                 <p class="text-sm font-bold text-gray-900 flex items-center gap-2">
-                    <i class="fa-solid fa-hat-chef text-primary"></i> Préparé par nos Maîtres Cuisiniers
+                    <i class="fa-solid fa-kitchen-set text-primary"></i> Préparé par nos Maîtres Cuisiniers
                 </p>
             </div>
         </div>

@@ -8,6 +8,7 @@ use App\Services\UtilisateurService;
 use App\Services\UploadService;
 use Core\View;
 use Exceptions\AppException;
+use Exceptions\ValidationException;
 
 class StaffController extends Controller
 {
@@ -43,11 +44,10 @@ class StaffController extends Controller
         try {
             $imageUrl = null;
             $fichier = $_FILES['image_file'] ?? [];
-            $lien = trim((string) $this->value('image_url', ''));
             if (($fichier['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
                 $imageUrl = $this->uploads->upload($fichier);
-            } elseif ($lien !== '') {
-                $imageUrl = $lien;
+            } else {
+                $imageUrl = $this->lienImage('image_url');
             }
 
             $this->utilisateurService->ajouterUtilisateur([
@@ -66,6 +66,7 @@ class StaffController extends Controller
 
     public function toggle(int $id): never
     {
+        $this->refuserSoiMeme($id);
         $actif = $this->value('actif') === '1' || $this->value('actif', '0') === true;
         $this->utilisateurService->activerDesactiver($id, $actif);
         flash('success', $actif ? 'Compte active.' : 'Compte desactive.');
@@ -74,9 +75,18 @@ class StaffController extends Controller
 
     public function delete(int $id): never
     {
+        $this->refuserSoiMeme($id);
         $this->utilisateurService->supprimerUtilisateur($id);
         flash('success', 'Compte supprime.');
         View::redirect('/staff');
+    }
+
+    // Evite de se couper l'acces : il reste donc toujours au moins un administrateur.
+    private function refuserSoiMeme(int $id): void
+    {
+        if ($id === (int) $_SESSION['user']['id']) {
+            throw new ValidationException('Vous ne pouvez pas desactiver ou supprimer votre propre compte.');
+        }
     }
 
     public function corbeille(): string

@@ -12,20 +12,7 @@ $statutFiltre = (string) ($_GET['statut'] ?? '');
 $recherche = trim((string) ($_GET['recherche'] ?? ''));
 $commandesFiltrees = $commandes;
 
-if ($statutFiltre !== '' && in_array($statutFiltre, $statuts, true)) {
-    $commandesFiltrees = array_values(array_filter($commandesFiltrees, fn ($c) => $c->statut === $statutFiltre));
-}
-if ($recherche !== '') {
-    $filtre = strtolower($recherche);
-    $dateCherchee = preg_match('#^(\d{2})/(\d{2})/(\d{4})$#', $recherche, $m)
-        ? "{$m[3]}-{$m[2]}-{$m[1]}" : null;
-    $commandesFiltrees = array_values(array_filter(
-        $commandesFiltrees,
-        fn ($c) => str_contains(strtolower($c->numCommande), $filtre)
-            || (str_contains(strtolower(date('d/m/Y', strtotime($c->dateCommande))), $filtre))
-            || ($dateCherchee !== null && str_starts_with($c->dateCommande, $dateCherchee))
-    ));
-}
+// Le filtrage est fait dans CommandeController, avant la pagination.
 
 $couleursStatut = [
     'EN_ATTENTE'     => 'bg-amber-100 text-amber-800',
@@ -75,9 +62,12 @@ $vue = $vue ?? 'cartes';
             <a href="/catalogue" class="px-5 py-3 rounded-lg bg-[#A8291A] text-white text-sm font-bold hover:bg-[#8A2013] transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-utensils"></i> Commander un plat
             </a>
-            <a href="/deconnexion" class="px-5 py-3 rounded-lg bg-white border border-gray-300 text-gray-600 text-sm font-semibold hover:border-primary hover:text-primary transition flex items-center justify-center gap-2">
+            <form method="post" action="/deconnexion" class="contents">
+<?= champCsrf() ?>
+<button type="submit" class="px-5 py-3 rounded-lg bg-white border border-gray-300 text-gray-600 text-sm font-semibold hover:border-primary hover:text-primary transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i> Déconnexion
-            </a>
+            </button>
+</form>
         </div>
     </div>
 
@@ -181,7 +171,7 @@ $vue = $vue ?? 'cartes';
             <?php if (($totalPagesCommandes ?? 1) > 1): ?>
             <div class="flex items-center justify-center gap-2 mt-6">
                 <?php for ($i = 1; $i <= $totalPagesCommandes; $i++): ?>
-                <a href="?onglet=commandes&page_commandes=<?= $i ?>" class="w-9 h-9 flex items-center justify-center rounded-lg text-sm font-semibold <?= $i === ($pageCommandes ?? 1) ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 hover:border-primary' ?>"><?= $i ?></a>
+                <a href="?<?= htmlspecialchars(http_build_query(array_merge($_GET, ['onglet' => 'commandes', 'page_commandes' => $i]))) ?>" class="w-9 h-9 flex items-center justify-center rounded-lg text-sm font-semibold <?= $i === ($pageCommandes ?? 1) ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 hover:border-primary' ?>"><?= $i ?></a>
                 <?php endfor; ?>
             </div>
             <?php endif; ?>
@@ -229,7 +219,7 @@ $vue = $vue ?? 'cartes';
             <?php if (($totalPagesCommandes ?? 1) > 1): ?>
             <div class="flex items-center justify-center gap-2 mt-6">
                 <?php for ($i = 1; $i <= $totalPagesCommandes; $i++): ?>
-                <a href="?onglet=commandes&vue=tableau&page_commandes=<?= $i ?>" class="w-9 h-9 flex items-center justify-center rounded-lg text-sm font-semibold <?= $i === ($pageCommandes ?? 1) ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 hover:border-primary' ?>"><?= $i ?></a>
+                <a href="?<?= htmlspecialchars(http_build_query(array_merge($_GET, ['onglet' => 'commandes', 'vue' => 'tableau', 'page_commandes' => $i]))) ?>" class="w-9 h-9 flex items-center justify-center rounded-lg text-sm font-semibold <?= $i === ($pageCommandes ?? 1) ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 hover:border-primary' ?>"><?= $i ?></a>
                 <?php endfor; ?>
             </div>
             <?php endif; ?>
@@ -443,6 +433,7 @@ $vue = $vue ?? 'cartes';
             <button type="button" onclick="fermerModalAvis()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="form-avis" method="post">
+            <?= champCsrf() ?>
             <input type="hidden" name="note" id="avis-note" value="0">
             <div id="etoiles-avis" class="flex items-center justify-center gap-1.5 mb-5 text-3xl">
                 <?php for ($i = 1; $i <= 5; $i++): ?>

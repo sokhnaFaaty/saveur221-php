@@ -30,7 +30,7 @@ $router->get('/catalogue', [ProduitController::class, 'indexPublic']);
 
 $router->get('/connexion', [AuthController::class, 'showLogin']);
 $router->post('/connexion', [AuthController::class, 'login']);
-$router->get('/deconnexion', [AuthController::class, 'logout']);
+$router->post('/deconnexion', [AuthController::class, 'logout']);
 $router->get('/inscription', [AuthController::class, 'showRegister']);
 $router->post('/inscription', [AuthController::class, 'register']);
 
@@ -46,7 +46,7 @@ $router->get('/categories/corbeille', [CategorieController::class, 'corbeille'],
 $router->post('/categories/{id}/restaurer', [CategorieController::class, 'restaurer'], ['auth', 'role:GERANT,ADMIN']);
 $router->post('/categories/{id}/supprimer-definitivement', [CategorieController::class, 'supprimerDefinitivement'], ['auth', 'role:GERANT,ADMIN']);
 
-$router->get('/produits', [ProduitController::class, 'index']);
+$router->get('/produits', [ProduitController::class, 'index'], ['auth', 'role:GERANT,ADMIN']);
 $router->get('/produits/{id}', [ProduitController::class, 'show']);
 $router->post('/produits', [ProduitController::class, 'store'], ['auth', 'role:GERANT,ADMIN']);
 $router->get('/produits/creer', [ProduitController::class, 'create'], ['auth', 'role:GERANT,ADMIN']);

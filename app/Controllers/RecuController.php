@@ -24,7 +24,7 @@ class RecuController extends Controller
         $paiement = $this->paiements->findById($paiementId);
         if ($paiement === null) {
             http_response_code(404);
-            return View::render('errors/404', ['title' => 'Reçu introuvable'], 'layouts/public');
+            return View::render('errors/404', ['title' => 'Reçu introuvable'], null);
         }
 
         $recu = $this->recus->findByPaiement($paiementId);
@@ -35,12 +35,12 @@ class RecuController extends Controller
         if (isset($_SESSION['user']) && $_SESSION['user']['role'] === 'CLIENT'
             && $commande->clientId !== (int) $_SESSION['user']['id']) {
             http_response_code(404);
-            return View::render('errors/404', ['title' => 'Reçu introuvable'], 'layouts/public');
+            return View::render('errors/404', ['title' => 'Reçu introuvable'], null);
         }
 
         if ($recu === null) {
             http_response_code(404);
-            return View::render('errors/404', ['title' => 'Reçu introuvable'], 'layouts/public');
+            return View::render('errors/404', ['title' => 'Reçu introuvable'], null);
         }
 
         return View::render('commandes/recu', [
@@ -56,7 +56,7 @@ class RecuController extends Controller
         $paiement = $this->paiements->findById($paiementId);
         if ($paiement === null) {
             http_response_code(404);
-            echo View::render('errors/404', ['title' => 'Reçu introuvable'], 'layouts/public');
+            echo View::render('errors/404', ['title' => 'Reçu introuvable'], null);
             exit;
         }
 
@@ -66,13 +66,13 @@ class RecuController extends Controller
         if (isset($_SESSION['user']) && $_SESSION['user']['role'] === 'CLIENT'
             && $commande->clientId !== (int) $_SESSION['user']['id']) {
             http_response_code(404);
-            echo View::render('errors/404', ['title' => 'Reçu introuvable'], 'layouts/public');
+            echo View::render('errors/404', ['title' => 'Reçu introuvable'], null);
             exit;
         }
 
         if ($recu === null) {
             http_response_code(404);
-            echo View::render('errors/404', ['title' => 'Reçu introuvable'], 'layouts/public');
+            echo View::render('errors/404', ['title' => 'Reçu introuvable'], null);
             exit;
         }
 

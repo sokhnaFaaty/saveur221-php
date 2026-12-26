@@ -27,6 +27,7 @@
     </div>
 
     <form method="post" action="/staff" enctype="multipart/form-data" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        <?= champCsrf() ?>
         <div>
             <label class="block text-sm font-semibold mb-1">Prénom</label>
             <input type="text" name="prenom" placeholder="Ex : Awa" value="<?= htmlspecialchars(ancienneValeur('prenom')) ?>" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm placeholder-gray-400 <?= erreurChamp('prenom') !== '' ? 'border-red-500' : '' ?>">
@@ -71,7 +72,7 @@
         </div>
         <div>
             <label class="block text-sm font-semibold mb-1">Mot de passe provisoire</label>
-            <input type="password" name="mot_de_passe" placeholder="Minimum 6 caractères" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm placeholder-gray-400 <?= erreurChamp('mot_de_passe') !== '' ? 'border-red-500' : '' ?>">
+            <input type="password" name="mot_de_passe" placeholder="Minimum 8 caractères" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm placeholder-gray-400 <?= erreurChamp('mot_de_passe') !== '' ? 'border-red-500' : '' ?>">
             <?php if ($erreur = erreurChamp('mot_de_passe')): ?><p class="text-red-500 text-xs mt-1"><?= htmlspecialchars($erreur) ?></p><?php endif; ?>
         </div>
         <div>
@@ -156,6 +157,7 @@
                     <div class="flex items-center gap-2">
                         <?php if ($u->id !== (int) $_SESSION['user']['id']): ?>
                         <form method="post" action="/staff/<?= $u->id ?>/toggle">
+                            <?= champCsrf() ?>
                             <input type="hidden" name="actif" value="<?= $u->actif ? '0' : '1' ?>">
                             <button class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold hover:border-primary transition"><?= $u->actif ? 'Désactiver' : 'Activer' ?></button>
                         </form>
@@ -189,6 +191,7 @@
             <?php if ($u->id !== (int) $_SESSION['user']['id']): ?>
             <div class="flex items-center gap-2">
                 <form method="post" action="/staff/<?= $u->id ?>/toggle">
+                    <?= champCsrf() ?>
                     <input type="hidden" name="actif" value="<?= $u->actif ? '0' : '1' ?>">
                     <button class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold hover:border-primary transition"><?= $u->actif ? 'Désactiver' : 'Activer' ?></button>
                 </form>

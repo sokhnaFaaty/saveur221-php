@@ -21,7 +21,7 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
 
     public function findByEmail(string $email): ?Utilisateur
     {
-        $sql = 'SELECT * FROM utilisateurs WHERE email = ?' . self::NON_SUPPRIME;
+        $sql = 'SELECT * FROM utilisateurs WHERE LOWER(email) = LOWER(?)' . self::NON_SUPPRIME;
         $rows = Database::executeSelect($sql, [$email]);
         return $rows === [] ? null : Utilisateur::fromRow($rows[0]);
     }
@@ -48,10 +48,10 @@ public function update(int $id, array $data): void
         [$data['nom'], $data['prenom'], $data['email'], $data['telephone'], $data['role'], $id]);
 }
 
-public function updateProfil(int $id, string $nom, string $prenom, string $email, ?string $telephone, ?string $image): void
+public function updateProfil(int $id, string $nom, string $prenom, string $email, ?string $telephone, ?string $adresse, ?string $image): void
 {
-    Database::executeUpdate('UPDATE utilisateurs SET nom = ?, prenom = ?, email = ?, telephone = ?, image = ? WHERE id = ?',
-        [$nom, $prenom, $email, $telephone, $image, $id]);
+    Database::executeUpdate('UPDATE utilisateurs SET nom = ?, prenom = ?, email = ?, telephone = ?, adresse = ?, image = ? WHERE id = ?',
+        [$nom, $prenom, $email, $telephone, $adresse, $image, $id]);
 }
 
 public function updateMotDePasse(int $id, string $motDePasse): void
@@ -82,6 +82,6 @@ public function restore(int $id): void
 
 public function forceDelete(int $id): void
 {
-    Database::executeUpdate('DELETE FROM utilisateurs WHERE id = ?', [$id]);
+    Database::executeUpdate('DELETE FROM utilisateurs WHERE id = ? AND deleted_at IS NOT NULL', [$id]);
 }
 }

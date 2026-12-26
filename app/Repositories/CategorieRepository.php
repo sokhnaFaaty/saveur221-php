@@ -81,6 +81,6 @@ class CategorieRepository implements CategorieRepositoryInterface
                 'Impossible de supprimer définitivement : des produits (mêmes supprimés) sont encore rattachés à cette catégorie.'
             );
         }
-        Database::executeUpdate('DELETE FROM categories WHERE id = ?', [$id]);
+        Database::executeUpdate('DELETE FROM categories WHERE id = ? AND deleted_at IS NOT NULL', [$id]);
     }
 }

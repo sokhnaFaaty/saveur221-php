@@ -46,6 +46,7 @@ CREATE TABLE categories (
     id SERIAL PRIMARY KEY,
     libelle VARCHAR(100) NOT NULL UNIQUE,
     description TEXT,
+    image VARCHAR(255),
     deleted_at TIMESTAMP NULL
 );
 
@@ -164,7 +165,8 @@ CREATE TABLE remember_tokens (
 );
 -- ============================================================
 -- DONNEES DE TEST (2 utilisateurs pour tester la connexion Java)
--- Mots de passe en clair : admin123 / gerant123
+-- ATTENTION : a utiliser uniquement en local. Ces mots de passe sont publics,
+-- ils doivent etre changes sur tout site en ligne.
 -- ============================================================
 INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, telephone, role, actif, image)
 VALUES
@@ -191,7 +193,7 @@ ALTER TABLE paiements ADD COLUMN moyen VARCHAR(20) NOT NULL DEFAULT 'ESPECES'
     CHECK (moyen IN ('WAVE', 'ORANGE_MONEY', 'ESPECES'));
 
 -- Notifications ciblees client (commande prete)
-ALTER TABLE notifications ADD COLUMN client_id INTEGER NULL REFERENCES clients(id);
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS client_id INTEGER NULL REFERENCES clients(id);
 ALTER TABLE notifications DROP CONSTRAINT notifications_type_check;
 ALTER TABLE notifications ADD CONSTRAINT notifications_type_check
     CHECK (type IN ('NOUVELLE_COMMANDE', 'STOCK_FAIBLE', 'NOUVEL_AVIS', 'COMMANDE_PRETE'));

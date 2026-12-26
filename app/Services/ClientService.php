@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Interfaces\ClientRepositoryInterface;
+use App\Interfaces\UtilisateurRepositoryInterface;
 use App\Models\Client;
 use Exceptions\EmailDejaUtiliseException;
 use Exceptions\TelephoneDejaUtiliseException;
@@ -12,7 +13,10 @@ use Exceptions\ValidationException;
 
 class ClientService
 {
-    public function __construct(private ClientRepositoryInterface $clients) {}
+    public function __construct(
+        private ClientRepositoryInterface $clients,
+        private UtilisateurRepositoryInterface $utilisateurs,
+    ) {}
 
     public function listerClients(): array
 {
@@ -33,10 +37,10 @@ class ClientService
             throw new ValidationException('Le numero de telephone n\'est pas valide (Senegal ou Gambie).', 'telephone');
         }
         if (!Validator::estMotDePasseValide($data['mot_de_passe'])) {
-            throw new ValidationException('Le mot de passe doit contenir au moins 6 caracteres.', 'mot_de_passe');
+            throw new ValidationException('Le mot de passe doit contenir au moins 8 caracteres.', 'mot_de_passe');
         }
 
-        if ($this->clients->findByEmail($data['email']) !== null) {
+        if ($this->clients->findByEmail($data['email']) !== null || $this->utilisateurs->findByEmail($data['email']) !== null) {
             throw new EmailDejaUtiliseException('Un compte existe deja avec cet email.', 'email');
         }
         if ($this->clients->findByTelephone($data['telephone']) !== null) {

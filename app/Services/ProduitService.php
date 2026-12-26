@@ -22,7 +22,9 @@ class ProduitService
     {
         $this->validerDonnees($data, null);
         return $this->produits->create($data);
-    }    public function listerProduits(): array
+    }
+
+    public function listerProduits(): array
     {
         return $this->produits->findAll();
     }
@@ -116,8 +118,8 @@ class ProduitService
             throw new ValidationException("Le champ \"$champ\" doit etre un nombre.", $champ);
         }
     }
-        if (($data['prix'] ?? -1) < 0) {
-            throw new ValidationException('Le prix ne peut pas etre negatif.', 'prix');
+        if (($data['prix'] ?? 0) <= 0) {
+            throw new ValidationException('Le prix doit etre superieur a 0.', 'prix');
         }
         if (($data['quantite_stock'] ?? -1) < 0) {
             throw new ValidationException('La quantite en stock ne peut pas etre negative.', 'quantite_stock');

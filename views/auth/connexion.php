@@ -12,6 +12,7 @@
     </div>
 
     <form method="post" action="/connexion" class="space-y-3">
+        <?= champCsrf() ?>
         <div>
             <label for="email" class="block text-[11px] font-bold uppercase tracking-wide text-gray-700 mb-1.5">
                 Email ou Téléphone <span class="font-normal normal-case">(+221)</span>

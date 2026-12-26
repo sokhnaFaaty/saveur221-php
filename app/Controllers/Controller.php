@@ -10,16 +10,16 @@ abstract class Controller
     protected function input(): array
     {
         if (!empty($_POST)) {
-        return $_POST;
-    }
-    $corps = json_decode(file_get_contents('php://input') ?: '', true);
-    return is_array($corps) ? $corps : [];
-
+            return $_POST;
+        }
+        $corps = json_decode(file_get_contents('php://input') ?: '', true);
+        return is_array($corps) ? $corps : [];
     }
 
     protected function value(string $key, mixed $default = null): mixed
     {
-        return $_POST[$key] ?? $_GET[$key] ?? $default;
+        $valeur = $_POST[$key] ?? $_GET[$key] ?? $default;
+        return is_array($valeur) ? $default : $valeur;
     }
 
     // Retourne une valeur numerique, ou $defaut si absente/vide/non numerique (jamais de required)
@@ -39,5 +39,19 @@ abstract class Controller
         }
         \Core\View::redirect($url);
     }
-    
+
+    /** Lien d'image colle a la main : seuls https:// et les images du site sont acceptes. */
+    protected function lienImage(string $key): ?string
+    {
+        $lien = trim((string) $this->value($key, ''));
+        if ($lien === '') {
+            return null;
+        }
+        $interne = preg_match('#^/assets/[A-Za-z0-9_./-]+$#', $lien) === 1 && !str_contains($lien, '..');
+        $externe = str_starts_with($lien, 'https://') && filter_var($lien, FILTER_VALIDATE_URL) !== false;
+        if (!$interne && !$externe) {
+            throw new \Exceptions\ValidationException("Le lien de l'image doit commencer par https://.");
+        }
+        return $lien;
+    }
 }

@@ -40,6 +40,7 @@
                 <td class="px-4 py-3">
                     <div class="flex items-center justify-end gap-2">
                         <form method="post" action="/produits/<?= $plat->id ?>/restaurer">
+                            <?= champCsrf() ?>
                             <button class="px-3 py-1.5 rounded-lg border border-green-200 text-green-700 text-xs font-semibold hover:bg-green-50 transition">
                                 <i class="fa-solid fa-rotate-left"></i> Restaurer
                             </button>

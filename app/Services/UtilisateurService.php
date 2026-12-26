@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Interfaces\ClientRepositoryInterface;
 use App\Interfaces\UtilisateurRepositoryInterface;
 use App\Models\Utilisateur;
 use Exceptions\EmailDejaUtiliseException;
@@ -13,7 +14,10 @@ use Exceptions\ValidationException;
 
 class UtilisateurService
 {
-    public function __construct(private UtilisateurRepositoryInterface $utilisateurs) {}
+    public function __construct(
+        private UtilisateurRepositoryInterface $utilisateurs,
+        private ClientRepositoryInterface $clients,
+    ) {}
 
     public function ajouterUtilisateur(array $data): Utilisateur
     {
@@ -29,12 +33,12 @@ class UtilisateurService
             throw new ValidationException('Le numero de telephone n\'est pas valide.', 'telephone');
         }
         if (!Validator::estMotDePasseValide($data['mot_de_passe'])) {
-            throw new ValidationException('Le mot de passe doit contenir au moins 6 caracteres.', 'mot_de_passe');
+            throw new ValidationException('Le mot de passe doit contenir au moins 8 caracteres.', 'mot_de_passe');
         }
         if (!in_array($data['role'], ['ADMIN', 'GERANT'], true)) {
             throw new ValidationException('Role invalide.', 'role');
         }
-        if ($this->utilisateurs->findByEmail($data['email']) !== null) {
+        if ($this->utilisateurs->findByEmail($data['email']) !== null || $this->clients->findByEmail($data['email']) !== null) {
             throw new EmailDejaUtiliseException('Un compte existe deja avec cet email.', 'email');
         }
 

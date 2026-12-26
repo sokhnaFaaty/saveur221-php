@@ -19,7 +19,10 @@ $profilActive = str_starts_with($chemin, '/profil');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= jetonCsrf() ?>">
     <title><?= isset($title) ? htmlspecialchars((string) $title) . ' - ' : '' ?>Saveur 221</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <script src="/assets/js/images.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -49,6 +52,7 @@ $profilActive = str_starts_with($chemin, '/profil');
         *::-webkit-scrollbar { width: 0; height: 0; display: none; }
     </style>
 </head>
+<body class="font-sans text-gray-800 bg-white">
 <div id="overlay-panier" onclick="fermerPanier()" class="hidden fixed inset-0 bg-black/40 z-[55]"></div>
 
 <aside id="panneau-panier" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-[60] translate-x-full transition-transform duration-300 flex flex-col">
@@ -75,6 +79,7 @@ $profilActive = str_starts_with($chemin, '/profil');
             <span class="font-bold">Total TTC estime</span>
             <span id="total-panier" class="font-extrabold text-primary text-lg">0 FCFA</span>
         </div>
+        <p id="erreur-panier" role="alert" class="hidden mb-3 px-3 py-2 rounded-lg bg-red-50 text-red-700 text-sm font-semibold"></p>
         <button id="btn-valider-panier" onclick="validerPanier()" disabled
                 class="w-full py-3 rounded-lg bg-primary text-white font-bold text-sm hover:bg-primary-dark transition disabled:opacity-40 disabled:cursor-not-allowed">
             Valider mon panier
@@ -103,6 +108,7 @@ $profilActive = str_starts_with($chemin, '/profil');
         <div class="flex items-center gap-3">
             <button type="button" onclick="fermerConfirmation()" class="flex-1 py-2.5 rounded-lg border border-gray-200 text-sm font-semibold hover:bg-gray-50 transition">Annuler</button>
             <form method="post" class="flex-1">
+                <?= champCsrf() ?>
                 <button type="submit" class="w-full py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition">Supprimer</button>
             </form>
         </div>
@@ -113,7 +119,6 @@ $profilActive = str_starts_with($chemin, '/profil');
 <script src="/assets/js/notification.js"></script>
 <?php endif; ?>
 
-<body class="font-sans text-gray-800 bg-white">
 
     <div class="max-w-7xl mx-auto px-6 pt-20">
 
@@ -161,9 +166,12 @@ $profilActive = str_starts_with($chemin, '/profil');
                     <?php endif; ?>
                     <?php if ($user): ?>
                         <span class="text-sm font-semibold hidden sm:inline"><?= htmlspecialchars($user['prenom']) ?></span>
-<a href="/deconnexion" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-gray-200 text-xs sm:text-sm font-semibold hover:border-primary hover:text-primary transition flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+<form method="post" action="/deconnexion" class="contents">
+<?= champCsrf() ?>
+<button type="submit" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-gray-200 text-xs sm:text-sm font-semibold hover:border-primary hover:text-primary transition flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
                             <i class="fa-solid fa-arrow-right-from-bracket"></i> <span class="hidden sm:inline">Déconnexion</span>
-                        </a>
+                        </button>
+</form>
                     <?php else: ?>
                         <a href="/connexion" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-gray-200 text-xs sm:text-sm font-semibold hover:border-primary hover:text-primary transition whitespace-nowrap">Connexion</a>
                         <a href="/inscription" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-primary text-white text-xs sm:text-sm font-semibold hover:bg-primary-dark transition whitespace-nowrap">Créer un compte</a>
@@ -281,7 +289,10 @@ $profilActive = str_starts_with($chemin, '/profil');
                     <a href="/profil" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold <?= $profilActive ? 'bg-primary-light text-primary' : 'text-gray-700 hover:bg-gray-50' ?>"><i class="fa-solid fa-user w-4 text-primary"></i> Mon profil</a>
                     <?php elseif ($user && in_array($user['role'], ['GERANT', 'ADMIN'], true)): ?>
                     <a href="/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-table-cells w-4 text-primary"></i> Espace <?= $user['role'] === 'ADMIN' ? 'admin' : 'gérant' ?></a>
-                    <a href="/deconnexion" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-arrow-right-from-bracket w-4 text-primary"></i> Déconnexion</a>
+                    <form method="post" action="/deconnexion" class="contents">
+<?= champCsrf() ?>
+<button type="submit" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50 w-full text-left"><i class="fa-solid fa-arrow-right-from-bracket w-4 text-primary"></i> Déconnexion</button>
+</form>
                     <?php else: ?>
                     <a href="/connexion" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold <?= $profilActive ? 'bg-primary-light text-primary' : 'text-gray-700 hover:bg-gray-50' ?>"><i class="fa-solid fa-right-to-bracket w-4 text-primary"></i> Connexion</a>
                     <a href="/inscription" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-user-plus w-4 text-primary"></i> Créer un compte</a>

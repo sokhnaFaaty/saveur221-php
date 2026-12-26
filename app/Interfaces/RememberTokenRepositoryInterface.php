@@ -12,4 +12,6 @@ interface RememberTokenRepositoryInterface
     public function create(string $userType, int $userId, string $tokenHash, string $expiresAt): void;
 
     public function deleteByHash(string $tokenHash): void;
+
+    public function deleteForUser(string $userType, int $userId): void;
 }

@@ -73,12 +73,12 @@ class ProduitRepository implements ProduitRepositoryInterface
 
     public function update(int $id, array $data): void
     {
-        $sql = 'UPDATE produits SET libelle = ?, description = ?, prix = ?, categorie_id = ?, image = ?,
-                seuil_alerte = ?, temps_preparation = ?, calories = ? WHERE id = ?';
+        $sql = 'UPDATE produits SET libelle = ?, description = ?, prix = ?, quantite_stock = ?, categorie_id = ?,
+                image = COALESCE(?, image), seuil_alerte = ?, temps_preparation = ?, calories = ? WHERE id = ?';
 
         Database::executeUpdate($sql, [
-            $data['libelle'], $data['description'] ?? null, $data['prix'], $data['categorie_id'],
-            $data['image'] ?? null, $data['seuil_alerte'] ?? 5,
+            $data['libelle'], $data['description'] ?? null, $data['prix'], $data['quantite_stock'],
+            $data['categorie_id'], $data['image'] ?? null, $data['seuil_alerte'] ?? 5,
             $data['temps_preparation'] ?? null, $data['calories'] ?? null, $id,
         ]);
     }
@@ -101,7 +101,7 @@ class ProduitRepository implements ProduitRepositoryInterface
 
     public function forceDelete(int $id): void
     {
-        Database::executeUpdate('DELETE FROM produits WHERE id = ?', [$id]);
+        Database::executeUpdate('DELETE FROM produits WHERE id = ? AND deleted_at IS NOT NULL', [$id]);
     }
 
     public function diminuerStock(int $id, int $quantite): void
@@ -110,12 +110,29 @@ class ProduitRepository implements ProduitRepositoryInterface
         if ($produit === null) {
             throw new \Exceptions\ProduitInexistantException("Aucun produit trouve avec l'id $id");
         }
-        if ($quantite > $produit->quantiteStock) {
-            throw new StockInsuffisantException(
-                "Stock insuffisant pour \"{$produit->libelle}\" : demande=$quantite, disponible={$produit->quantiteStock}"
-            );
+        if ($quantite < 1) {
+            throw new \Exceptions\ValidationException('La quantite doit etre positive.');
         }
-        Database::executeUpdate('UPDATE produits SET quantite_stock = quantite_stock - ? WHERE id = ?', [$quantite, $id]);
+        if ($quantite > $produit->quantiteStock) {
+            throw $this->stockInsuffisant($produit);
+        }
+
+        // La condition est reverifiee par PostgreSQL au moment meme de l'ecriture :
+        // deux clients ne peuvent pas acheter la meme derniere portion.
+        $modifies = Database::executeSelect(
+            'UPDATE produits SET quantite_stock = quantite_stock - ? WHERE id = ? AND quantite_stock >= ? RETURNING id',
+            [$quantite, $id, $quantite]
+        );
+        if ($modifies === []) {
+            throw $this->stockInsuffisant($this->findById($id) ?? $produit);
+        }
+    }
+
+    private function stockInsuffisant(Produit $produit): StockInsuffisantException
+    {
+        return new StockInsuffisantException($produit->quantiteStock > 0
+            ? "Il ne reste que {$produit->quantiteStock} portion(s) de \"{$produit->libelle}\"."
+            : "\"{$produit->libelle}\" est epuise pour le moment.");
     }
 
     public function restaurerStock(int $id, int $quantite): void

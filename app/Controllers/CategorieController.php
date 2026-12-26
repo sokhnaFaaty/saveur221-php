@@ -61,7 +61,7 @@ public function edit(int $id): string
     $categorie = current(array_filter($this->categorieService->listerCategories(), fn ($c) => $c->id === $id));
     if ($categorie === false) {
         http_response_code(404);
-        return View::render('errors/404', ['title' => 'Categorie introuvable'], 'layouts/dashboard');
+        return View::render('errors/404', ['title' => 'Categorie introuvable'], null);
     }
     return View::render('categories/form', ['title' => 'Modifier', 'categorie' => $categorie], 'layouts/dashboard');
 }

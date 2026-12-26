@@ -5,6 +5,7 @@
 <div class="bg-white rounded-xl p-6 shadow-sm max-w-lg">
     <h1 class="text-xl font-extrabold mb-5"><?= $categorie ? 'Modifier la categorie' : 'Nouvelle categorie' ?></h1>
     <form method="post" action="<?= $categorie ? '/categories/' . $categorie->id . '/update' : '/categories' ?>" enctype="multipart/form-data" class="space-y-4">
+        <?= champCsrf() ?>
         <div>
             <label class="block text-sm font-semibold mb-1">Nom de la categorie</label>
             <input type="text" name="libelle" value="<?= htmlspecialchars(ancienneValeur('libelle', (string) ($categorie->libelle ?? ''))) ?>"

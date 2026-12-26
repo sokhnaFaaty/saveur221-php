@@ -15,7 +15,7 @@ interface NotificationRepositoryInterface
 
     public function countUnread(string $role): int;
 
-    public function markAsRead(int $id): void;
+    public function markAsRead(int $id, string $role): void;
 
     /** @return Notification[] */
     public function findForClient(int $clientId): array;

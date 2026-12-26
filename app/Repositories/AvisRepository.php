@@ -31,7 +31,8 @@ class AvisRepository implements AvisRepositoryInterface
 
     public function create(int $clientId, int $commandeId, int $note, ?string $commentaire): Avis
     {
-        if ($this->findByCommande($commandeId) !== null) {
+        // Les avis retires par la moderation comptent aussi : un seul avis par commande.
+        if (Database::executeSelect('SELECT 1 FROM avis WHERE commande_id = ?', [$commandeId]) !== []) {
             throw new AvisDejaLaisseException('Un avis a deja ete laisse pour cette commande.');
         }
 
@@ -59,6 +60,6 @@ class AvisRepository implements AvisRepositoryInterface
 
     public function forceDelete(int $id): void
     {
-        Database::executeUpdate('DELETE FROM avis WHERE id = ?', [$id]);
+        Database::executeUpdate('DELETE FROM avis WHERE id = ? AND deleted_at IS NOT NULL', [$id]);
     }
 }

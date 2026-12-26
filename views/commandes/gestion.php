@@ -29,6 +29,7 @@ function encaissementForm(\App\Models\Commande $commande, float $reste): string
     $erreurMoyen = erreurChamp("moyen_$id");
     $html = sprintf(
         '<form method="post" action="/commandes/%d/paiements" class="flex flex-wrap items-center gap-1.5 mt-2">
+            %s
             <input type="number" name="montant" min="1" max="%d" step="any" placeholder="Montant" value="%s"
                    class="w-24 px-2 py-1.5 rounded-lg border %s text-xs text-center" title="Montant encaisse">
             <select name="moyen" class="px-2 py-1.5 rounded-lg border %s text-xs bg-white">
@@ -38,7 +39,7 @@ function encaissementForm(\App\Models\Commande $commande, float $reste): string
             </select>
             <button class="px-3 py-1.5 rounded-lg text-white text-xs font-semibold hover:opacity-90 transition" style="background-color:#A8291A">Encaisser</button>
         </form>',
-        $id, (int) $reste, $montant,
+        $id, champCsrf(), (int) $reste, $montant,
         $erreurMontant !== '' ? 'border-red-500' : 'border-gray-200',
         $erreurMoyen !== '' ? 'border-red-500' : 'border-gray-200',
         $moyen === 'WAVE' ? ' selected' : ($moyen === '' ? ' selected' : ''),
@@ -131,6 +132,7 @@ function encaissementForm(\App\Models\Commande $commande, float $reste): string
                         <button type="button" disabled title="Paiement incomplet" class="px-3 py-1.5 rounded-lg bg-gray-200 text-gray-400 text-xs font-semibold cursor-not-allowed"><?= $libelleAction[$commande->statut] ?></button>
                         <?php else: ?>
                         <form method="post" action="/commandes/<?= $commande->id ?>/statut">
+                            <?= champCsrf() ?>
                             <input type="hidden" name="statut" value="<?= $prochain ?>">
                             <button class="px-3 py-1.5 rounded-lg bg-[#A8291A] text-white text-xs font-semibold hover:bg-primary-dark transition"><?= $libelleAction[$commande->statut] ?></button>
                         </form>
@@ -186,6 +188,7 @@ function encaissementForm(\App\Models\Commande $commande, float $reste): string
                 <button type="button" disabled title="Paiement incomplet" class="px-4 py-2 rounded-lg bg-gray-200 text-gray-400 text-xs font-semibold cursor-not-allowed"><?= $libelleAction[$commande->statut] ?></button>
                 <?php else: ?>
                 <form method="post" action="/commandes/<?= $commande->id ?>/statut">
+                    <?= champCsrf() ?>
                     <input type="hidden" name="statut" value="<?= $prochain ?>">
                     <button class="px-4 py-2 rounded-lg bg-[#A8291A] text-white text-xs font-semibold hover:bg-primary-dark transition">
                         <?= $libelleAction[$commande->statut] ?>

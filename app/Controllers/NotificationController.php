@@ -40,7 +40,7 @@ class NotificationController extends Controller
         if (($_SESSION['user']['role'] ?? '') === 'CLIENT') {
             $this->notificationService->marquerLueClient($id, (int) $_SESSION['user']['id']);
         } else {
-            $this->notificationService->marquerLue($id);
+            $this->notificationService->marquerLue($id, (string) $_SESSION['user']['role']);
         }
         header('Content-Type: application/json');
         echo json_encode(['success' => true]);

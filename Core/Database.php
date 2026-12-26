@@ -6,6 +6,7 @@ namespace Core;
 
 use PDO;
 use PDOException;
+use Exceptions\ValidationException;
 
 class Database
 {
@@ -44,15 +45,55 @@ class Database
     // Pour faire les requetes SELECT (renvoie un tableau d'objets)
     public static function executeSelect(string $sql, array $params = []): array
     {
-        $stmt = self::connect()->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->fetchAll();
+        return self::executer($sql, $params)->fetchAll();
     }
 
     // Pour faire les requetes INSERT, UPDATE, DELETE (renvoie true ou false)
     public static function executeUpdate(string $sql, array $params = []): bool
     {
-        $stmt = self::connect()->prepare($sql);
-        return $stmt->execute($params);
+        self::executer($sql, $params);
+        return true;
+    }
+
+    /**
+     * Execute $action dans une transaction : tout est enregistre, ou rien.
+     * Si une transaction est deja ouverte, $action s'y ajoute simplement.
+     */
+    public static function transaction(callable $action): mixed
+    {
+        $pdo = self::connect();
+        if ($pdo->inTransaction()) {
+            return $action();
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $resultat = $action();
+            $pdo->commit();
+            return $resultat;
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    // Les refus de PostgreSQL dus a la saisie deviennent un message clair au lieu d'une erreur 500.
+    private static function executer(string $sql, array $params): \PDOStatement
+    {
+        try {
+            $stmt = self::connect()->prepare($sql);
+            $stmt->execute($params);
+            return $stmt;
+        } catch (PDOException $e) {
+            $message = match ((string) $e->getCode()) {
+                '23505' => 'Cette valeur est deja utilisee (verifiez aussi la corbeille).',
+                '23503' => 'Suppression impossible : cet element est encore utilise ailleurs.',
+                '22001' => 'Un des textes saisis est trop long.',
+                '22003' => 'Un des nombres saisis est trop grand.',
+                '22021', '22P02' => 'Une des valeurs saisies est illisible.',
+                default => null,
+            };
+            throw $message === null ? $e : new ValidationException($message);
+        }
     }
 }

@@ -1,4 +1,4 @@
 <?php
 declare(strict_types=1);
 namespace Exceptions;
-class ProduitInexistantException extends AppException {}
+class ProduitInexistantException extends NotFoundException {}

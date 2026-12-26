@@ -33,6 +33,9 @@ class AvisService
             throw new ValidationException('Vous ne pouvez laisser un avis que sur une commande retiree.');
         }
 
+        $commentaire = trim((string) $commentaire);
+        $commentaire = $commentaire === '' ? null : mb_substr($commentaire, 0, 1000);
+
         $avis = $this->avis->create($clientId, $commandeId, $note, $commentaire);
 
         $this->notifications->notifierNouvelAvis(

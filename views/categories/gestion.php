@@ -91,6 +91,7 @@
             <button type="button" onclick="fermerDrawerCategorie()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form method="post" id="form-categorie" action="/categories" enctype="multipart/form-data" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+            <?= champCsrf() ?>
             <input type="hidden" id="categorie_id" name="id" value="">
             <div>
                 <label class="block text-sm font-semibold mb-1">Libellé</label>

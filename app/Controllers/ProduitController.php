@@ -63,9 +63,14 @@ class ProduitController extends Controller
         $produits = $terme !== '' ? $this->produitService->rechercherProduit($terme)
             : ($categorieId !== null ? $this->produitService->listerParCategorie($categorieId) : $this->produitService->listerProduits());
 
+        $dispo = $this->value('dispo') === 'disponibles' ? 'disponibles' : 'tous';
+        if ($dispo === 'disponibles') {
+            $produits = array_values(array_filter($produits, fn ($p) => $p->disponible()));
+        }
+
         return View::render('produits/index', [
             'title' => 'Notre carte & menus', 'produits' => $produits,
-            'categories' => $this->categorieService->listerCategories(), 'categorieId' => $categorieId, 'terme' => $terme,
+            'categories' => $this->categorieService->listerCategories(), 'categorieId' => $categorieId, 'terme' => $terme, 'dispo' => $dispo,
         ], 'layouts/public');
     }
 
@@ -85,7 +90,7 @@ class ProduitController extends Controller
         ], 'layouts/public');
     } catch (AppException $e) {
         http_response_code(404);
-        return View::render('errors/404', ['title' => 'Produit introuvable'], 'layouts/public');
+        return View::render('errors/404', ['title' => 'Produit introuvable'], null);
     }
     }
 
@@ -106,22 +111,21 @@ class ProduitController extends Controller
         try {
             $imageUrl = null;
             $fichier = $_FILES['image_file'] ?? [];
-            $lien = trim((string) $this->value('image_url', ''));
             if (($fichier['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
                 $imageUrl = $this->uploads->upload($fichier);
-            } elseif ($lien !== '') {
-                $imageUrl = $lien;
+            } else {
+                $imageUrl = $this->lienImage('image_url');
             }
 
             $this->produitService->ajouterProduit([
                 'libelle'           => $anciennes['libelle'],
                 'description'       => $anciennes['description'],
                 'prix'              => $this->valeurNumerique('prix', 0),
-                'quantite_stock'    => $this->valeurNumerique('quantite_stock', 0),
-                'categorie_id'      => $this->valeurNumerique('categorie_id', 0),
-                'seuil_alerte'      => $this->valeurNumerique('seuil_alerte', 5),
-                'temps_preparation' => $this->valeurNumerique('temps_preparation', 0),
-                'calories'          => $this->valeurNumerique('calories', 0),
+                'quantite_stock'    => (int) $this->valeurNumerique('quantite_stock', 0),
+                'categorie_id'      => (int) $this->valeurNumerique('categorie_id', 0),
+                'seuil_alerte'      => (int) $this->valeurNumerique('seuil_alerte', 5),
+                'temps_preparation' => (int) $this->valeurNumerique('temps_preparation', 0),
+                'calories'          => (int) $this->valeurNumerique('calories', 0),
                 'image'             => $imageUrl,
             ]);
             flash('success', 'Produit ajoute avec succes.');
@@ -147,7 +151,7 @@ class ProduitController extends Controller
             ], 'layouts/dashboard');
         } catch (AppException $e) {
             http_response_code(404);
-            return View::render('errors/404', ['title' => 'Produit introuvable'], 'layouts/dashboard');
+            return View::render('errors/404', ['title' => 'Produit introuvable'], null);
         }
     }
 
@@ -166,22 +170,21 @@ class ProduitController extends Controller
         try {
             $imageUrl = null;
             $fichier = $_FILES['image_file'] ?? [];
-            $lien = trim((string) $this->value('image_url', ''));
             if (($fichier['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
                 $imageUrl = $this->uploads->upload($fichier);
-            } elseif ($lien !== '') {
-                $imageUrl = $lien;
+            } else {
+                $imageUrl = $this->lienImage('image_url');
             }
 
             $data = [
                 'libelle'           => $anciennes['libelle'],
                 'description'       => $anciennes['description'],
                 'prix'              => $this->valeurNumerique('prix', 0),
-                'quantite_stock'    => $this->valeurNumerique('quantite_stock', 0),
-                'categorie_id'      => $this->valeurNumerique('categorie_id', 0),
-                'seuil_alerte'      => $this->valeurNumerique('seuil_alerte', 5),
-                'temps_preparation' => $this->valeurNumerique('temps_preparation', 0),
-                'calories'          => $this->valeurNumerique('calories', 0),
+                'quantite_stock'    => (int) $this->valeurNumerique('quantite_stock', 0),
+                'categorie_id'      => (int) $this->valeurNumerique('categorie_id', 0),
+                'seuil_alerte'      => (int) $this->valeurNumerique('seuil_alerte', 5),
+                'temps_preparation' => (int) $this->valeurNumerique('temps_preparation', 0),
+                'calories'          => (int) $this->valeurNumerique('calories', 0),
             ];
             if ($imageUrl !== null) {
                 $data['image'] = $imageUrl; // remplace seulement si une image a ete fournie
