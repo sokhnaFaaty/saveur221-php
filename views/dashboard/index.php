@@ -18,7 +18,7 @@ $user = $_SESSION['user'];
             <span class="text-xs font-bold text-gray-500"><?= $label ?></span>
             <span class="w-8 h-8 rounded-lg flex items-center justify-center <?= $couleur ?>"><i class="fa-solid <?= $icone ?> text-sm"></i></span>
         </div>
-        <p class="text-xl font-extrabold"><?= $valeur ?></p>
+        <p data-compteur class="text-xl font-extrabold"><?= $valeur ?></p>
     </div>
     <?php endforeach; ?>
 </div>

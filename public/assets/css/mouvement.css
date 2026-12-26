@@ -1,0 +1,88 @@
+/* ============================================================
+   Mouvement - Saveur 221
+   Deux idees : le feu de bois (braises) et l'assiette (photos rondes).
+   Rien n'est cache sans la classe "mv" posee par le JS : si le script manque,
+   ou si le visiteur demande moins d'animations, le site reste entierement visible.
+   ============================================================ */
+:root {
+    --mv-pose: cubic-bezier(.2, .9, .25, 1.12);   /* arrive et se cale, comme une assiette posee */
+    --mv-doux: cubic-bezier(.22, .7, .2, 1);
+}
+
+/* ---------- Au defilement ---------- */
+.mv [data-mv]:not(.la) { opacity: 0; }
+.mv [data-mv="assiette"]:not(.la) { opacity: 1; }
+.mv [data-mv="assiette"]:not(.la) img { clip-path: circle(0% at 50% 50%); }
+
+.mv [data-mv].la { animation: mv-monte .6s var(--mv-doux) calc(var(--rang, 0) * 80ms) backwards; }
+.mv [data-mv="assiette"].la { animation: none; }
+.mv [data-mv="assiette"].la img { animation: mv-assiette .9s var(--mv-doux) calc(var(--rang, 0) * 90ms) backwards; }
+.mv [data-mv="table"].la { animation: mv-table .8s var(--mv-pose) backwards; }
+.mv [data-mv="tampon"].la { animation: mv-tampon .5s var(--mv-pose) calc(var(--rang, 0) * 260ms + 150ms) backwards; }
+.mv [data-mv="rideau"].la { animation: mv-rideau 1s var(--mv-doux) backwards; }
+
+@keyframes mv-monte { from { opacity: 0; translate: 0 18px; } }
+@keyframes mv-assiette { from { clip-path: circle(0% at 50% 50%); scale: 1.25; } to { clip-path: circle(75% at 50% 50%); scale: 1; } }
+@keyframes mv-table { from { opacity: 0; translate: 0 -22px; rotate: -2deg; scale: 1.04; } }
+@keyframes mv-tampon { from { opacity: 0; scale: 1.9; rotate: -14deg; } }
+@keyframes mv-rideau { from { clip-path: inset(0 100% 0 0 round 16px); } to { clip-path: inset(0 0 0 0 round 16px); } }
+
+/* ---------- Accueil : la grande photo ---------- */
+.hero-fond { position: absolute; inset: 0; background-color: #2A1710; background-size: cover; background-position: center; }
+.hero-braises { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mv .hero-fond { animation: mv-approche 16s ease-out both; }
+@keyframes mv-approche { from { scale: 1.12; } to { scale: 1; } }
+
+.hero-mot { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
+.hero-mot > span { display: inline-block; }
+.mv .hero-mot > span { animation: mv-mot .7s var(--mv-doux) calc(var(--rang, 0) * 90ms + 100ms) backwards; }
+@keyframes mv-mot { from { translate: 0 110%; } }
+.mv .hero-suite { animation: mv-monte .6s var(--mv-doux) calc(var(--rang, 0) * 110ms + 550ms) backwards; }
+
+/* ---------- En-tete : se fait petit quand on descend ---------- */
+#entete > div { transition: padding .25s var(--mv-doux); }
+#entete.compact > div { padding-top: .5rem; padding-bottom: .5rem; }
+
+/* ---------- Panier ---------- */
+/* Ferme : ni ombre au bord de l'ecran, ni boutons atteignables au clavier. */
+#panneau-panier { transition: transform .35s var(--mv-doux), visibility 0s; }
+#panneau-panier.translate-x-full { visibility: hidden; transition: transform .25s ease-in, visibility 0s .25s; }
+.plat-volant { position: fixed; z-index: 70; border-radius: 50%; object-fit: cover; pointer-events: none; box-shadow: 0 10px 25px rgb(0 0 0 / .3); }
+
+/* ---------- Suivi de commande ---------- */
+.suivi-fil { position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: #A8291A; transform-origin: left; }
+.mv .suivi-fil { animation: mv-fil .35s linear calc(var(--rang) * 350ms + 200ms) backwards; }
+.mv .suivi-point { animation: mv-point .35s var(--mv-pose) calc(var(--rang) * 350ms + 350ms) backwards; }
+.mv .suivi-ici::after {
+    content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #A8291A;
+    animation: mv-onde 2s ease-out calc(var(--rang) * 350ms + 800ms) infinite backwards;
+}
+@keyframes mv-fil { from { transform: scaleX(0); } }
+@keyframes mv-point { from { scale: .3; } }
+@keyframes mv-onde { from { opacity: .7; scale: 1; } 70%, to { opacity: 0; scale: 2.4; } }
+
+/* ---------- Connexion : trois assiettes posees l'une apres l'autre ---------- */
+.mv .assiette-posee { animation: mv-table .8s var(--mv-pose) calc(var(--rang, 0) * 180ms + 100ms) backwards; }
+
+/* ---------- Gestion : sobre, seulement ce qui informe ---------- */
+.mv .barre-part { transform-origin: left; animation: mv-fil .9s var(--mv-doux) calc(var(--rang, 0) * 120ms + 150ms) backwards; }
+.mv .cloche-sonne { animation: mv-cloche .8s ease-in-out; transform-origin: 50% 0; }
+@keyframes mv-cloche { 20% { rotate: 16deg; } 40% { rotate: -13deg; } 60% { rotate: 8deg; } 80% { rotate: -4deg; } }
+
+/* ---------- Message de confirmation ---------- */
+.mv .message-flash { animation: mv-message .45s var(--mv-doux) backwards; }
+@keyframes mv-message { from { opacity: 0; translate: 0 -10px; } }
+
+/* ---------- Boutons : reponse au doigt ---------- */
+.mv button:active:not(:disabled), .mv a[class*="bg-primary"]:active { scale: .97; }
+
+/* ---------- D'une page a l'autre ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+::view-transition-group(plat) { animation-duration: .4s; animation-timing-function: cubic-bezier(.22, .7, .2, 1); }
+::view-transition-old(plat), ::view-transition-new(plat) { height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+    #panneau-panier, #panneau-panier.translate-x-full, #entete > div { transition: none; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    .group img { transition: none !important; }
+}
